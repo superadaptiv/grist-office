@@ -1,24 +1,26 @@
-# Büro-App für Grist
+# LV-App für Grist
 
-Aufgaben, Notizen und Stunden je Projekt – als Custom Widget für **Grist**, im selben Dokument wie die LV-App.
-Beide Apps nutzen dieselbe Tabelle `Projekte` und dasselbe gewählte Projekt.
+Projekte führen und Leistungsverzeichnisse schreiben, ausschreiben und vergeben – als ein Custom Widget für **Grist**.
+Links steht immer das Projekt, daneben drei Register:
 
 | 01 Logbuch | 02 Leistungsverzeichnisse | 03 Projektdaten |
 |---|---|---|
-| Ein Eingabefeld für alles. Offene Aufgaben oben, darunter der Verlauf nach Kalenderwochen. Abhaken fragt nach der Dauer, so wird aus der Aufgabe ein Zeiteintrag. ▶ misst die Zeit mit. | Die LVs des Projekts aus der LV-App mit Stand, Stunden und Netto-Summe (nur lesen). | Nummer, Name, Bauherr, Anschrift. Dieselben Daten wie in der LV-App. |
+| Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in drei Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben**. | Nummer, Name, Bauherr, Anschrift. Stehen auf jedem Deckblatt und jedem Ausdruck. |
 
 ![Logbuch](docs/bilder/1_Logbuch.png)
 
-**Einrichten:** siehe [docs/anleitung.md](docs/anleitung.md).
+![LV schreiben](docs/bilder/4_LV_Schreiben.png)
+
+**Einrichten:** siehe [docs/anleitung.md](docs/anleitung.md). Kurz gesagt: leere Grist-Datei anlegen, Widget mit der URL hinzufügen, auf „Tabellen anlegen“ klicken.
 
 ## Ordner
 
 | Ordner / Datei | Inhalt |
 |---|---|
-| `widget/` | die App (eine Seite, keine Installation, keine Bibliotheken) |
-| `widget/js/` | `kern` (Datenmodell, Grist, Datum/Dauer) · `logbuch` (Eingabe, Timer, Abhaken) · `seiten` (LVs, Projektdaten, Projektwahl, Druck, Einrichtung) · `app` (Rahmen) |
+| `widget/` | die App (eine Seite, keine Installation, keine Bibliotheken außer Paged.js für den Druck) |
+| `widget/js/` | `kern` (Datenmodell, Grist) · `rechnen` (Formeln, Variablen) · `ausgabe` (Druck, Excel, Einlesen) · `start` (neues LV, Projektwahl) · `schreiben` · `ausschreiben` · `vergeben` · `einstellungen` · `buero` (Seitenleiste, Logbuch, LV-Liste, Projektdaten, Stundenliste) · `app` (Rahmen) |
 | `dev/mock-grist.js` | Grist-Nachbildung für die Vorschau ohne Grist |
-| `docs/` | Anleitung, Bilder |
+| `docs/` | Anleitung, Datenmodell, Bilder |
 | `CHANGELOG.md` | was sich in welcher Version geändert hat |
 
 ## Ausprobieren ohne Grist
@@ -28,8 +30,13 @@ python3 -m http.server 8000
 # Browser: http://localhost:8000/widget/index.html?demo        (Beispieldaten)
 #          http://localhost:8000/widget/index.html?demo=leer   (leere Grist-Datei)
 ```
-Änderungen in der Vorschau bleiben nur bis zum Neuladen erhalten. Alle Namen in den Beispielen sind erfunden.
+Änderungen in der Vorschau bleiben nur bis zum Neuladen erhalten. Alle Namen und Firmen in den Beispielen sind erfunden.
 
 ## Versionen
 
-Wie bei der LV-App: **Haupt.Neben.Korrektur**. Bei jeder neuen Version ändern sich `VERSION` in `widget/js/kern.js` und die Anhänge `?v=…` in `widget/index.html`.
+Die Versionsnummer folgt dem Muster **Haupt.Neben.Korrektur** (z. B. `1.2.0`):
+- **Korrektur** (1.0.**1**): Fehler behoben, nichts Neues.
+- **Neben** (1.**1**.0): neue Funktion, bestehende Daten bleiben wie sie sind.
+- **Haupt** (**2**.0.0): das Datenmodell ändert sich so, dass etwas umgebaut werden muss.
+
+Bei jeder neuen Version ändern sich `VERSION` in `widget/js/kern.js` und die Anhänge `?v=…` in `widget/index.html`, damit der Browser keine alten Dateien zeigt. Jede Version steht in `CHANGELOG.md`.

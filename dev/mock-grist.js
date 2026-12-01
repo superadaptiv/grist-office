@@ -1,6 +1,6 @@
 // ======================================================
 // Nachbildung der Grist-API für die lokale Vorschau ohne Grist
-// (Büro-App: dieselben Beispieldaten wie in der LV-App, dazu ein Logbuch)
+// (seit 1.2.0 mit Logbuch)
 //   widget/index.html?demo       → Beispieldaten
 //   widget/index.html?demo=leer  → leere Grist-Datei (zeigt die Ersteinrichtung)
 // Alles liegt nur im Speicher und ist nach dem Neuladen wieder wie am Anfang.

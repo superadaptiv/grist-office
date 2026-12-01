@@ -1,56 +1,104 @@
-# Einrichtung
+# Einrichtung in 10 Minuten
 
-Die Büro-App kommt als **zweite Seite in dasselbe Grist-Dokument wie die LV-App**. Dann teilen sich beide die Projekte.
-Sie läuft auch allein; die Seite „Leistungsverzeichnisse“ bleibt dann leer.
+## 1. Neues Repository auf GitHub
 
-## 1. Auf GitHub ablegen
+1. Auf github.com oben rechts **+ → New repository**. Name zum Beispiel `lv-app`, **Public** (für GitHub Pages im kostenlosen Tarif nötig, im Repo liegt nur Code, keine Projektdaten).
+2. Auf **uploading an existing file** klicken und den **Inhalt** des Ordners `lv-app` hineinziehen (`widget`, `dev`, `docs`, `README.md`, `CHANGELOG.md`, `manifest.json`, `.nojekyll`).
+3. **Commit changes**.
+4. **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save.**
+5. Nach etwa einer Minute ist die App erreichbar unter
+   `https://<DEIN-NAME>.github.io/lv-app/widget/`
+   Zum Prüfen im Browser `…/widget/?demo` öffnen, dann erscheinen Beispieldaten.
 
-Genau wie bei der LV-App:
-1. Neues Repository, Name zum Beispiel `buero-app`, **Public**.
-2. Den **Inhalt** des Ordners `buero-app` hochladen (`widget`, `dev`, `docs`, `README.md`, `CHANGELOG.md`, `manifest.json`, `.nojekyll`), **Commit changes**.
-3. **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save.**
-4. Nach etwa einer Minute erreichbar unter `https://<DEIN-NAME>.github.io/buero-app/widget/`.
-   Zum Prüfen `…/widget/?demo` öffnen.
+## 2. Leere Grist-Datei
 
-Wichtig: Beide Apps sollten unter **demselben GitHub-Namen** liegen (`<DEIN-NAME>.github.io/lv-app` und `<DEIN-NAME>.github.io/buero-app`). Nur dann merken sie sich dasselbe gewählte Projekt.
+1. In Grist **Neues Dokument → Leeres Dokument**. Grist legt dabei eine leere `Table1` an, die darf bleiben.
+2. **Neu hinzufügen → Seite hinzufügen → Widget auswählen: Benutzerdefiniert**, Daten: `Table1`, **Seite hinzufügen**.
+3. Rechts im Bereich „Benutzerdefiniert“: **Benutzerdefinierte URL** wählen und `https://<DEIN-NAME>.github.io/lv-app/widget/` einfügen.
+4. **Zugriffsebene: Vollständiger Dokumentzugriff** (sonst kann die App nichts speichern).
+5. Die App zeigt „Willkommen“. **Tabellen anlegen** klicken. Das legt alle Tabellen an, auch das Logbuch. Mit dem Häkchen „Beispielprojekt“ gibt es gleich etwas zum Ausprobieren. Ohne Häkchen fragt die App gleich nach dem ersten Projekt.
+6. Links unten ⚙ Einstellungen: Büro-Angaben, Logo und Firmen eintragen.
 
-## 2. In Grist einbinden
+![Einrichtung](bilder/0_Einrichtung.png)
 
-1. Das Grist-Dokument der LV-App öffnen.
-2. **Neu hinzufügen → Seite hinzufügen → Widget auswählen: Benutzerdefiniert**, Daten: `Table1` (oder eine andere Tabelle), **Seite hinzufügen**. Seite zum Beispiel „Büro“ nennen.
-3. Rechts: **Benutzerdefinierte URL** `https://<DEIN-NAME>.github.io/buero-app/widget/`.
-4. **Zugriffsebene: Vollständiger Dokumentzugriff.**
-5. Die App zeigt „Willkommen“ mit der fehlenden Tabelle `Logbuch`. **Tabellen anlegen** klicken. Die vorhandenen Projekte bleiben, wie sie sind.
+**Schon eine Datei mit der LV-App 1.1?** Neue Version hochladen (siehe 4.), Widget neu laden. Die App zeigt „Datenmodell ergänzen“ mit der Tabelle `Logbuch`. Ein Klick legt sie an, alle LVs und Projekte bleiben. Die eigene Büro-App-Seite kann dann gelöscht werden (die Tabelle `Logbuch` bleibt dabei erhalten).
 
-Wird die LV-App erst später ins Dokument geholt, zeigt die Büro-App „Datenmodell ergänzen“ für die Spalte `Logbuch.LV`. Ein Klick legt sie an.
+Tipp: Die Seite mit dem Widget in Grist so breit wie möglich machen (die anderen Widgets der Seite entfernen). Die App ist für 1280 px und mehr gedacht und funktioniert ab etwa 1024 px.
 
 ## 3. Arbeiten
 
+Links steht immer das gewählte Projekt. „wechseln ↓“ öffnet die Liste mit Suche, den zuletzt benutzten Projekten und „+ Neues Projekt …“. Darunter die drei Register.
+
+### 01 Logbuch
+
+![Logbuch](bilder/1_Logbuch.png)
+
 | Was | Wie |
 |---|---|
-| **Projekt wählen** | Oben in der Leiste „Projekt wechseln ↓“. Suche, zuletzt benutzte, „+ Neues Projekt …“. |
-| **Aufgabe** | Ins Feld tippen, Enter. Mit „heute“, „morgen“, „Fr“ oder „04.12.“ bekommt sie eine Frist. Ohne Datum steht sie unten in „Offen“. |
+| **Aufgabe** | Ins Feld tippen, Enter. Mit „heute“, „morgen“, „Fr“ oder „04.12.“ bekommt sie eine Frist. Sie steht dann unter „Offen“. |
 | **Notiz** | Mit „Notiz:“ beginnen. Sie landet direkt im Verlauf. |
 | **Zeit direkt buchen** | „1,5h Baustelle“, „45 min Telefonat“ oder „8–9:30 Besprechung“. Mit „gestern“ oder einem Datum für einen anderen Tag. |
 | **LV verknüpfen** | „LV 02“ irgendwo im Text. |
-| **Zeit messen** | ▶ bei einer offenen Aufgabe. Stopp mit ■ in der Zeile oder unten in der Leiste. |
+| **Zeit messen** | ▶ bei einer offenen Aufgabe. Stopp mit ■ in der Zeile oder links unten. Es läuft immer nur eine Zeit. |
 | **Erledigen** | Kästchen anklicken, Dauer eintragen (oder von–bis), Enter. Die Aufgabe wandert mit ihrer Zeit in den Verlauf. |
 | **Ändern, löschen, wieder öffnen** | Auf den Eintrag klicken. Im Fenster „erledigt“ abwählen öffnet eine Aufgabe wieder. |
 | **Drucken** | Unten „Stundenliste drucken“ oder „Bautagebuch drucken“, Zeitraum wählen, im Druckfenster „Als PDF speichern“. |
 
-## 4. Datenmodell
+Beim Start einer Ausschreibung und beim Zuschlag schreibt die App selbst eine Notiz ins Logbuch.
+
+![Abhaken](bilder/7_Abhaken.png)
+
+### 02 Leistungsverzeichnisse
+
+![LVs](bilder/2_LVs.png)
+
+Die LVs des Projekts mit Fortschritt, Stunden aus dem Logbuch und Netto-Summe. „+ Neues LV“: Bezeichnung, Gewerk. Leer, als Kopie oder DIN 276. ⋯ bietet Kopieren, Zurück auf Entwurf und Löschen.
+Ein Klick auf ein LV öffnet es. Die Leiste links wird dann schmal. Oben stehen „← LVs“ (zurück zur Liste), die Auswahl der anderen LVs des Projekts und die drei Schritte:
+
+| Schritt | Was man tut |
+|---|---|
+| **1 Schreiben** | In die Seite klicken und schreiben. Über der gewählten Zeile erscheint die Leiste. Strg/Cmd + Enter = neue Position. Im Mengenfeld `=Grundfläche × 0,8` rechnet mit den Variablen links. |
+| **2 Ausschreiben** | Frist und Vergabeart auf dem Deckblatt eintragen. Rechts Firmen wählen. „LV als PDF“ und „Excel zum Ausfüllen“ erzeugen und verschicken. **Ausschreibung starten** legt die Anfragen an und schreibt die OZ fest. |
+| **3 Vergeben** | Angebotsdateien links hineinziehen. Die App ordnet über die OZ zu. Preise lassen sich in jeder Zelle von Hand ändern. Klick auf einen Bieter zeigt Status, Nachlass und Bemerkung. **Zuschlag erteilen**, dann **Vergabevorschlag drucken**. |
+
+![Schreiben](bilder/4_LV_Schreiben.png)
+
+### 03 Projektdaten
+
+Direkt in die Felder schreiben. Gespeichert wird beim Verlassen eines Feldes. Löschen geht nur, solange das Projekt keine LVs und keine Logbuch-Einträge hat.
+
+Drucken öffnet ein neues Fenster. Dort „Als PDF speichern“ wählen. Falls nichts passiert: Pop-ups für die Grist-Adresse erlauben.
+
+## 4. Update auf eine neue Version
+
+1. Neue Dateien auf GitHub hochladen (gleiche Ordner, vorhandene Dateien werden ersetzt), **Commit changes**.
+2. Nach etwa einer Minute in Grist das Widget neu laden (Seite neu laden reicht).
+3. Wenn eine Version neue Spalten braucht, zeigt die App „Datenmodell ergänzen“. Ein Klick legt sie an, vorhandene Daten bleiben.
+
+## 5. Datenmodell
 
 | Tabelle | Spalten |
 |---|---|
-| **Projekte** (gemeinsam mit der LV-App) | Projektnummer, Projektname, Bauherr, Strasse, PLZ, Ort |
+| **Projekte** | Projektnummer, Projektname, Bauherr, Strasse, PLZ, Ort |
+| **Leistungsverzeichnisse** | LV_Nummer, LV_Bezeichnung, Projekt → Projekte, Gewerk, Bearbeitungsstand (Entwurf · Ausschreibung · Beauftragt), Vorbemerkung, Nachbemerkung, Vergabeverfahren, Angebotsfrist, Ausfuehrung, Ort_Angebotsabgabe |
+| **Titel** | Titelnummer, Titelbezeichnung, Leistungsverzeichnis → LV, Uebergeordnet → Titel, Sortierung, Vorbemerkung, Nachbemerkung |
+| **Positionen** | Titel → Titel, Positionsnummer (OZ), Sortierung, Kurztext, Langtext, Menge, Mengenformel, Einheit, Einheitspreis (Kostenansatz), Gesamtpreis (Formel), Positionstyp, LV (Formel) |
+| **Variablen** | Projekt → Projekte, Name, Formel, Wert, Einheit, Sortierung |
+| **Firmen** | Name, Gewerke (Text, mit Komma), Ansprechpartner, E_Mail, Telefon, Strasse, PLZ, Ort |
+| **Angebote** | LV → LV, Firma → Firmen, Status (angefragt · abgegeben · Zuschlag · Absage · ausgeschlossen), Angefragt_am, Eingang, Quelle, Nachlass_Prozent, Summe_lt_Bieter, Bemerkung |
+| **Angebotspreise** | Angebot → Angebote, Position → Positionen, EP, Enthalten, GB (Formel) |
 | **Logbuch** | Projekt → Projekte, Art (Aufgabe · Notiz · Zeit), Titel, Notiz, LV → Leistungsverzeichnisse, Faellig, Erledigt, Datum, Von, Bis, Dauer (Stunden), Timer_Start, Angelegt |
-
-Gelesen, aber nicht geändert: Leistungsverzeichnisse, Titel, Positionen (für Stand und Netto-Summe).
 
 Eine erledigte Aufgabe mit Dauer **ist** der Zeiteintrag. Es gibt keine zweite Zeile dafür.
 
-## Noch nicht drin (Ideen für 0.2)
+Büro-Angaben, MwSt. und Logo speichert Grist in den Optionen des Widgets.
+Die Tabellen- und Spaltennamen sind dieselben wie im alten LV-Editor. Daten lassen sich deshalb später übernehmen (Grist: Tabelle als CSV exportieren und in die neue Datei importieren).
 
-- Automatische Einträge aus der LV-App im Logbuch („LV 03 an 3 Bieter versendet“). Dafür muss die LV-App selbst ins Logbuch schreiben.
-- Status „laufend / abgeschlossen“ für Projekte.
-- LV-App im neuen grafischen Stil.
+## Noch nicht drin (Ideen für spätere Versionen)
+
+- Status „laufend / abgeschlossen“ für Projekte
+- Handy: Logbuch geht, LVs schreiben ist für große Bildschirme gedacht
+- GAEB X83 an die Bieter ausgeben
+- Nebenangebote
+- Aufmaß und Abrechnung
+- Positionen aus einer Bibliothek übernehmen

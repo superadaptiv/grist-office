@@ -3,22 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Büro-App</title>
+  <title>LV-App</title>
   <!-- Grist Plugin-API. Bei self-hosted Grist geht auch: https://<dein-grist>/grist-plugin-api.js -->
   <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
   <script>
     // Demo ohne Grist: index.html?demo (Beispieldaten) oder ?demo=leer (leere Grist-Datei)
-    if (new URLSearchParams(location.search).has("demo")) document.write('<script src="../dev/mock-grist.js?v=0.1.0"><\/script>');
+    if (new URLSearchParams(location.search).has("demo")) document.write('<script src="../dev/mock-grist.js"><\/script>');
   </script>
-  <link rel="stylesheet" href="style.css?v=0.1.0">
+  <link rel="stylesheet" href="style.css?v=1.2.0">
 </head>
 <body>
-<div id="app" class="app"></div>
+<div id="app">
+  <aside id="rail" class="rail" hidden></aside>
+  <header id="top" class="top" hidden>
+    <div id="crumb" class="crumb"></div>
+    <nav id="steps" class="steps" hidden>
+      <button data-act="step" data-step="1"><b>1</b>Schreiben</button>
+      <button data-act="step" data-step="2"><b>2</b>Ausschreiben</button>
+      <button data-act="step" data-step="3"><b>3</b>Vergeben</button>
+    </nav>
+    <button class="icon" data-act="settings" title="Einstellungen">⚙</button>
+  </header>
+  <span id="status" class="status"></span>
+  <main id="main"></main>
+  <footer id="foot" class="foot" hidden></footer>
+</div>
 <dialog id="dlg"></dialog>
 <div id="toast" hidden></div>
-<script src="js/kern.js?v=0.1.0"></script>
-<script src="js/logbuch.js?v=0.1.0"></script>
-<script src="js/seiten.js?v=0.1.0"></script>
-<script src="js/app.js?v=0.1.0"></script>
+<input type="file" id="fileIn" accept=".xlsx,.csv,.x84,.xml,.d84" hidden>
+
+<script src="js/kern.js?v=1.2.0"></script>
+<script src="js/rechnen.js?v=1.2.0"></script>
+<script src="js/ausgabe.js?v=1.2.0"></script>
+<script src="js/start.js?v=1.2.0"></script>
+<script src="js/schreiben.js?v=1.2.0"></script>
+<script src="js/ausschreiben.js?v=1.2.0"></script>
+<script src="js/vergeben.js?v=1.2.0"></script>
+<script src="js/einstellungen.js?v=1.2.0"></script>
+<script src="js/buero.js?v=1.2.0"></script>
+<script src="js/app.js?v=1.2.0"></script>
 </body>
 </html>

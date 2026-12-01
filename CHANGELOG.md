@@ -1,16 +1,40 @@
 # Änderungen
 
-## 0.1.0 – 01.12.2026
+## 1.2.0 – 01.12.2026
 
-Erste Version der Büro-App, im neuen grafischen Stil (weiß, schwarze Linien, eine Akzentfarbe, keine Schatten).
+Die Büro-App ist jetzt Teil der LV-App. Eine App, ein Grist-Dokument, ein Projekt im Blick.
 
-- **Seitenleiste:** großes Projekt mit Nummer, Name, Bauherr und Anschrift. Register 01 Logbuch, 02 Leistungsverzeichnisse, 03 Projektdaten. Unten die laufende Zeit mit Stopp.
-- **Projekt wechseln:** Liste mit Suche, „Zuletzt“ und „+ Neues Projekt …“. Das gewählte Projekt ist dasselbe wie in der LV-App (beide merken es sich unter demselben Namen im Browser).
-- **Logbuch:** ein Eingabefeld. „Bauherr anrufen morgen“ wird eine Aufgabe mit Frist, „Notiz: …“ eine Notiz, „1,5h Baustelle“ oder „8–9:30 Besprechung“ ein Zeiteintrag. „LV 02“ verknüpft mit dem LV. Unter dem Feld steht vor dem Speichern, was daraus wird.
-- **Aus Aufgabe wird Zeit:** Abhaken fragt „Wie lange hat es gedauert?“ (Dauer oder von–bis). Lief der Timer, ist die Dauer schon eingetragen. „ohne Zeit“ erledigt ohne Stunden.
-- **Timer:** ▶ bei einer offenen Aufgabe. Es läuft immer nur einer; ein neuer Start stoppt den alten und schreibt dessen Zeit gut.
-- **Verlauf:** nach Kalenderwochen mit Wochensumme. Filter Alles, Aufgaben, Zeit, Notizen. Klick auf einen Eintrag öffnet ihn zum Bearbeiten oder Löschen.
-- **Drucken:** Stundenliste (mit Tagessummen und Unterschriftsfeldern) und Bautagebuch (mit Notizen), für diese/letzte Woche, diesen/letzten Monat, alles oder einen freien Zeitraum.
-- **Leistungsverzeichnisse:** LVs des Projekts aus der LV-App mit Stand, Stunden, offenen Aufgaben und Netto-Summe. Bearbeitet wird weiter in der LV-App.
-- **Projektdaten:** Felder speichern beim Verlassen. Löschen nur ohne LVs und ohne Logbuch-Einträge.
-- **Handy:** unter 900 px Breite stehen Leiste und Register oben, die Liste darunter.
+- **Neue Seitenleiste:** links das gewählte Projekt (Nummer, Name, Bauherr, Anschrift), darunter drei Register: **01 Logbuch · 02 Leistungsverzeichnisse · 03 Projektdaten**. Unten die laufende Zeit mit Stopp und ⚙ Einstellungen. „wechseln ↓“ öffnet die Projektwahl mit Suche.
+- **Im LV** klappt die Leiste auf einen 64 px breiten Streifen zusammen (Projekt hochkant, 01 02 03, laufende Zeit). Oben stehen „← LVs“, die LV-Auswahl und die drei Schritte.
+- **01 Logbuch:** Aufgaben, Zeiten und Notizen in einer Liste. Ein Eingabefeld versteht „morgen“, „Fr“, „04.12.“, „1,5h“, „8–9:30“, „LV 02“ und „Notiz: …“. ▶ misst die Zeit an einer Aufgabe. Beim Abhaken fragt die App nach der Dauer, dann wird die Aufgabe zum Zeiteintrag. Verlauf nach Kalenderwochen mit Stunden. Stundenliste und Bautagebuch drucken.
+- **Automatisch im Logbuch:** „LV 04 an 3 Firmen ausgeschrieben“ beim Start der Ausschreibung und „Zuschlag LV 02 an …“ beim Zuschlag.
+- **02 Leistungsverzeichnisse:** die LVs des Projekts mit Fortschritt, Stunden aus dem Logbuch, offenen Aufgaben und Netto-Summe. ⋯ öffnet Kopieren, Zurück auf Entwurf und Löschen wie bisher.
+- **03 Projektdaten:** direkt in der Seite bearbeiten, gespeichert beim Verlassen eines Feldes. Löschen geht nur ohne LVs und Logbuch-Einträge.
+- **Neue Gestaltung:** weiß, schwarze Linien, eine Akzentfarbe (Orange), gerade Kanten, keine Schatten, dünne Schrift. Gilt für alle Seiten, auch Schreiben, Ausschreiben und Vergeben.
+- **Datenmodell:** neue Tabelle **Logbuch**. Bestehende Daten bleiben. In einer vorhandenen Datei zeigt die App „Datenmodell ergänzen“, ein Klick legt die Tabelle an.
+- Das Beispielprojekt der Ersteinrichtung bringt jetzt auch Logbuch-Einträge mit.
+- Die eigene Büro-App 0.1.0 wird nicht mehr gebraucht.
+
+## 1.1.0 – 30.11.2026
+
+- **Projektwähler oben links:** zeigt das aktuelle Projekt. Ein Klick öffnet eine Liste mit Suche, „Zuletzt“ und „Alle Projekte“. Enter wählt den ersten Treffer. Das Wechseln geht von überall, auch mitten im LV.
+- **Projekt-Maske:** „+ Neues Projekt …“ im Wähler und „✎ Projektdaten“ auf der Startseite öffnen dieselbe Maske (Projektnummer, Projektname, Bauherr, Straße, PLZ, Ort). Die nächste Projektnummer wird vorgeschlagen. „Projekt löschen“ geht nur ohne LVs.
+- **Startseite:** zeigt nur noch das gewählte Projekt mit Bauherr, Anschrift, Summe aller LVs und seinen LVs.
+- Die App merkt sich das zuletzt gewählte Projekt.
+- Ersteinrichtung ohne Beispiel startet mit „Neues Projekt“.
+- Behoben: „Abbrechen“ in Dialogen ging nicht, wenn ein Pflichtfeld leer war.
+
+## 1.0.0 – 29.11.2026
+
+Neuanfang als eigenes Repository. Die App kann nur noch LV schreiben, ausschreiben und vergeben.
+
+- **Start:** alle LVs nach Projekt, mit Fortschritt über die drei Schritte und Netto-Summe. Neues LV leer, als Kopie eines anderen LV oder als Kostenschätzung nach DIN 276.
+- **Schreiben:** die Druckseite ist der Editor. Deckblatt, Vorbemerkungen, Titel (3 Ebenen), Positionen und Schlussbemerkungen werden direkt auf der Seite geschrieben. Eine schwarze Leiste über der gewählten Zeile bietet + Position, + Titel, + Text, Eventual/Bedarf/Alternativ, verschieben, kopieren, löschen. OZ werden automatisch vergeben und ab dem Start der Ausschreibung festgeschrieben.
+- **Mengen:** Variablen je Projekt links unter dem Inhalt. Im Mengenfeld mit „=“ rechnen (`=Grundfläche × 0,8`). Ändert sich eine Variable, werden alle Mengen neu gerechnet (nicht in LVs, deren Ausschreibung läuft).
+- **Ausschreiben:** Bieteransicht mit leeren Preisfeldern, Frist und Vergabeart direkt auf dem Deckblatt, Firmen nach Gewerk vorgewählt, LV als PDF, Excel zum Ausfüllen (mit Kennung für den Rücklauf), E-Mail-Adressen kopieren.
+- **Vergeben:** Angebote per Ziehen einlesen (Bieter-Excel, fremde Excel, CSV, GAEB X84), Preise auch von Hand. Preisspiegel mit niedrigstem und höchstem Preis, auffälligen Preisen (unter 60 % / über 140 % vom Mittel der anderen) und fehlenden Preisen. Rangfolge mit Nachlass, Zuschlag mit einem Klick, Vergabevorschlag drucken.
+- **Druck:** Kostenanschlag, Ausschreibung (leere Preisfelder, Bieter- und Unterschriftsfeld) und Kurz-LV, mit Seitenzahlen und Logo. Preisspiegel quer.
+- **Einstellungen:** Büro-Angaben, MwSt., Schrittweite der OZ, Logo und Firmenliste.
+- **Ersteinrichtung:** In einer leeren Grist-Datei legt ein Klick alle Tabellen an, auf Wunsch mit einem Beispielprojekt.
+
+Nicht mehr dabei (gegenüber dem alten LV-Editor 4.6): Notizen, Aufgaben, Zeiterfassung, Kalenderabo, Bauzeitenplan, Gewerke-Tabelle, Nebenangebote, Druckstil „Klassisch“.

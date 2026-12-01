@@ -1,64 +1,136 @@
 // ======================================================
-// BÜRO-APP · Rahmen: Seitenleiste, Wechsel der Register, Ereignisse, Start
+// LV-APP · Rahmen: Seitenleiste, Kopfzeile im LV, drei Schritte, Fußleiste, Ereignisse, Start
 // ======================================================
 "use strict";
 
-const REG = [["log", "01", "Logbuch"], ["lv", "02", "Leistungsverzeichnisse"], ["projekt", "03", "Projektdaten"]];
 
-function renderSide() {
-  const p = proj(), run = running();
-  const open = p ? logOf(p.id).filter(isOpen).length : 0;
-  const cnt = { log: open ? `${open} offen` : "", lv: has[T.lvs] && p ? String(lvsOf(p.id).length) : "", projekt: "" };
-  const rp = run ? byId(db.projekte, refId(run.Projekt)) : null;
-  $("side").innerHTML = `<div class="blk"><div class="sw"><b>Büro</b><button data-act="projMenu">Projekt wechseln ↓</button></div>
-    ${p ? `<div class="pnr">${esc(p.Projektnummer || "–")}</div><div class="pnm">${esc(projLabel(p))}</div>
-    <div class="pmeta">${esc(p.Bauherr || "")}${p.Bauherr ? "<br>" : ""}${esc([p.Strasse, [p.PLZ, p.Ort].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</div>`
-      : `<div class="pnr">–</div><div class="pnm">Kein Projekt</div>`}</div>
-    <nav class="nav">${REG.map(([k, n, l]) => `<a class="${ui.screen === k ? "on" : ""}" data-act="go" data-s="${k}"><i>${n}</i>${l}<small>${cnt[k]}</small></a>`).join("")}</nav>
-    <div class="grow"><span id="status" class="status"></span></div>
-    <div class="tm">${run ? `<div class="lab">Zeit läuft${rp && rp.id !== ui.projId ? " · " + esc(rp.Projektnummer || projLabel(rp)) : ""}</div>
-      <div class="t"><b data-tick="${num(run.Timer_Start)}" data-base="${num(run.Dauer)}" data-sec="1">${fmtSec(num(run.Dauer) + elapsedH(run))}</b><button class="st" data-act="stopRunning" title="Stopp"><span></span></button></div><small>${esc(run.Titel)}</small>`
-      : `<div class="lab">Keine Zeit läuft</div><small class="muted">▶ bei einer Aufgabe startet die Zeitmessung.</small>`}</div>`;
+function currentScreen() {
+  if (schema.missingTables.length === SCHEMA.length) return "setup";
+  if (schema.missingTables.length || schema.missingCols.length) return "repair";
+  if (ui.screen === "lv" && lv()) return ["", "schreiben", "ausschreiben", "vergeben"][ui.step] || "schreiben";
+  if (!project()) return "noproject";
+  return ["log", "start", "projekt"].includes(ui.screen) ? ui.screen : "log";
 }
-const fmtSec = h => { const s = Math.round(h * 3600); return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; };
 
 function renderAll() {
-  document.body.dataset.screen = ui.screen;
-  closeMenu();
-  if (schema.missingTables.length || schema.missingCols.length) { $("app").innerHTML = setupScreen(); $("app").className = "app solo"; return; }
-  $("app").className = "app";
-  $("app").innerHTML = `<aside class="side" id="side"></aside><main class="main"><div class="hd"><h1 id="title"></h1><div id="head" class="hdr"></div></div><div class="body" id="body"></div><footer class="foot" id="foot"></footer></main>`;
-  if (!proj() && db.projekte.length) { ui.projId = projSorted()[0].id; saveUi(); }
-  renderSide();
-  if (!proj()) {
-    $("title").textContent = "Projekte";
-    $("body").innerHTML = `<div class="none big">Noch kein Projekt angelegt.<br><button class="btn p big" data-act="newProject">+ Neues Projekt</button></div>`;
-    $("foot").innerHTML = ""; return;
+  const s = currentScreen();
+  const inLv = ["schreiben", "ausschreiben", "vergeben"].includes(s), setup = s === "setup" || s === "repair";
+  document.body.dataset.screen = s;
+  document.body.dataset.mode = setup ? "setup" : inLv ? "lv" : "page";
+  closeProjMenu();
+  $("top").hidden = !inLv;
+  $("steps").hidden = !inLv;
+  $("rail").hidden = setup;
+  if (!setup) renderRail(inLv);
+  if (inLv) {
+    const st = stand(lv()), done = { 1: st !== "Entwurf", 2: st !== "Entwurf" && lvBids().some(b => b.Status !== "angefragt"), 3: st === "Beauftragt" };
+    $("steps").querySelectorAll("button").forEach(b => {
+      const n = Number(b.dataset.step);
+      b.className = (n === ui.step ? "on " : "") + (done[n] && n !== ui.step ? "done" : "");
+      b.querySelector("b").textContent = done[n] && n !== ui.step ? "✓" : n;
+    });
+    $("crumb").innerHTML = `<button class="back" data-act="home" title="Zurück zur Liste der LVs">← LVs</button>${crumbLv()}`;
   }
-  const v = (SCREENS[ui.screen] || SCREENS.log)();
-  $("title").textContent = v.title;
-  $("head").innerHTML = v.head || "";
-  $("body").innerHTML = v.body;
-  $("foot").innerHTML = v.foot || "";
-  $("foot").hidden = !v.foot;
+  let r = SCREENS[s]();
+  if (r.title !== undefined) r = pageHtml(r);
+  $("main").className = "main " + s + (inLv || setup ? "" : " pg");
+  $("main").innerHTML = r.main;
+  $("foot").className = "foot" + (inLv || setup ? "" : " cells");
+  $("foot").hidden = !r.foot;
+  $("foot").innerHTML = r.foot || "";
+  r.after?.();
 }
-ACT.go = el => { ui.screen = el.dataset.s; ui.ask = null; saveUi(); renderAll(); };
 
-// Laufende Zeit jede Sekunde nachführen, ohne neu zu zeichnen
-setInterval(() => {
-  document.querySelectorAll("[data-tick]").forEach(el => {
-    const h = num(el.dataset.base) + Math.max(0, nowSec() - num(el.dataset.tick)) / 3600;
-    el.textContent = el.dataset.sec ? fmtSec(h) : fmtH(h);
-  });
-}, 1000);
+function crumbLv() {
+  const l = lv();
+  const same = db.lvs.filter(x => refId(x.Projekt) === refId(l.Projekt)).sort((a, b) => String(a.LV_Nummer).localeCompare(String(b.LV_Nummer), "de", { numeric: true }));
+  return `<i>›</i><select id="lvSwitch" title="Anderes LV öffnen">${same.map(x => `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>${esc(lvLabel(x))}</option>`).join("")}</select>`;
+}
+
+// Öffnet ein LV im passenden Schritt
+function openLv(id, step = null) {
+  ui.lvId = id; ui.screen = "lv"; ui.posId = null;
+  const l = lv();
+  rememberProject(refId(l?.Projekt));
+  ui.step = step || (stand(l) === "Entwurf" ? 1 : 3);
+  if (step == null && stand(l) === "Ausschreibung" && !lvBids().length) ui.step = 2;
+  saveUi(); renderAll();
+  $("main").scrollTop = 0;
+}
+
+ACT.home = async () => { await flushAll(); ui.screen = "start"; saveUi(); renderAll(); $("main").scrollTop = 0; };
+ACT.step = async el => { await flushAll(); ui.step = Number(el.dataset.step); saveUi(); renderAll(); };
+
+// ---------- Einrichtung ----------
+SCREENS.setup = () => ({ main: `<div class="center-card card">
+  <div class="kick">Logbuch · Leistungsverzeichnisse · Projektdaten</div>
+  <h1>Willkommen</h1>
+  <p>Diese Grist-Datei ist noch leer. Ein Klick legt alle Tabellen an, die die App braucht:</p>
+  <p class="muted small">${SCHEMA.map(d => esc(d.table)).join(" · ")}</p>
+  <label class="chk"><input type="checkbox" id="withDemo" checked> Mit einem kleinen Beispielprojekt zum Ausprobieren</label>
+  <div class="row-btns"><button class="btn p big" data-act="setup">Tabellen anlegen</button></div>
+  <p class="muted small">Alles lässt sich in Grist mit Strg/Cmd + Z rückgängig machen. Version ${VERSION}</p></div>` });
+SCREENS.repair = () => ({ main: `<div class="center-card card">
+  <h2>Datenmodell ergänzen</h2><p>In dieser Grist-Datei fehlen Teile, die die App braucht:</p>
+  <ul class="small">${schema.missingTables.map(t => `<li>Tabelle ${esc(t)}</li>`).join("")}${schema.missingCols.map(c => `<li>Spalte ${esc(c.table)}.${esc(c.id)}</li>`).join("")}</ul>
+  <div class="row-btns"><button class="btn p big" data-act="setup">Jetzt anlegen</button></div></div>` });
+ACT.setup = async () => {
+  const demo = $("withDemo")?.checked;
+  await setupSchema();
+  if (demo) await createDemo();
+  toast(demo ? "Fertig. Ein Beispielprojekt ist angelegt." : "Fertig. Jetzt das erste Projekt anlegen.");
+  ui.screen = "log"; saveUi();
+  renderAll();
+  if (!demo && !db.projekte.length) ACT.newProject();
+};
+
+// Kleines Beispiel: Projekt, LV mit zwei Titeln, Variablen, drei Firmen
+async function createDemo() {
+  const r1 = await apply([["AddRecord", T.projekte, null, { Projektnummer: "2601", Projektname: "Beispiel Anbau", Bauherr: "Familie Muster", Strasse: "Musterweg 1", PLZ: "12345", Ort: "Musterstadt" }]], { refresh: false });
+  const pid = newId(r1);
+  rememberProject(pid); saveUi();
+  const r2 = await apply([
+    ["AddRecord", T.lvs, null, { LV_Nummer: "01", LV_Bezeichnung: "Rohbauarbeiten", Projekt: pid, Gewerk: "Rohbau", Bearbeitungsstand: "Entwurf",
+      Vorbemerkung: "Alle Leistungen sind nach VOB/C auszuführen. Die Baustelle ist über den Musterweg anfahrbar.", Vergabeverfahren: "Beschränkte Ausschreibung" }],
+    ["BulkAddRecord", T.vars, [null, null], { Projekt: [pid, pid], Name: ["Grundfläche", "Wandlänge"], Formel: ["8,25 × 7,90", "2 × (8,25 + 7,90)"], Einheit: ["m²", "m"], Sortierung: [1, 2] }],
+    ["BulkAddRecord", T.firmen, [null, null, null], { Name: ["Muster Bau GmbH", "Bau Beispiel KG", "Hoch & Tief GmbH"], Gewerke: ["Rohbau", "Rohbau, Erdarbeiten", "Rohbau"], E_Mail: ["info@muster-bau.example", "angebot@bau-beispiel.example", "kontakt@hochtief.example"] }]
+  ], { refresh: false });
+  const lid = newId(r2);
+  const r3 = await apply([["BulkAddRecord", T.titel, [null, null], { Titelnummer: ["01", "02"], Titelbezeichnung: ["Erdarbeiten", "Betonarbeiten"], Leistungsverzeichnis: [lid, lid], Sortierung: [1, 2] }]], { refresh: false });
+  const [t1, t2] = r3.retValues[0];
+  const P = (t, oz, s, kt, lt, m, f, me, ep, typ = "Normal") => ({ Titel: t, Positionsnummer: oz, Sortierung: s, Kurztext: kt, Langtext: lt, Menge: m, Mengenformel: f, Einheit: me, Einheitspreis: ep, Positionstyp: typ });
+  const list = [
+    P(t1, "01.0010", 1, "Oberboden abtragen", "Oberboden abtragen, seitlich lagern, Dicke ca. 30 cm.", 19.553, "=Grundfläche × 0,3", "m3", 18),
+    P(t1, "01.0020", 2, "Baugrube ausheben", "Baugrube ausheben, Boden laden und abfahren, Bodenklasse 3–5.", 52.136, "=Grundfläche × 0,8", "m3", 48),
+    P(t2, "02.0010", 1, "Sauberkeitsschicht", "Falls erforderlich: Sauberkeitsschicht C12/15, Dicke bis 5 cm.", 1, "", "psch", 650, "Eventualposition"),
+    P(t2, "02.0020", 2, "Streifenfundament", "Streifenfundament C25/30, b/h 60/80, gemäß Statik.", 32.3, "=Wandlänge", "m", 145),
+    P(t2, "02.0030", 3, "Bodenplatte", "Bodenplatte C25/30, Dicke 20 cm, inkl. Randschalung.", 65.175, "=Grundfläche", "m2", 120)
+  ];
+  const cols = Object.keys(list[0]);
+  await apply([["BulkAddRecord", T.pos, list.map(() => null), Object.fromEntries(cols.map(c => [c, list.map(x => x[c])]))]], { refresh: false });
+  // Logbuch: zwei offene Aufgaben, eine erledigte mit Zeit, eine Notiz
+  const t0 = todayS(), now = nowSec();
+  const L = [
+    { Art: "Aufgabe", Titel: "Mengen Bodenplatte mit Statik abgleichen", LV: lid, Faellig: t0 + DAY, Erledigt: false },
+    { Art: "Aufgabe", Titel: "Firmen für Rohbau anfragen", LV: lid, Faellig: t0 + 7 * DAY, Erledigt: false },
+    { Art: "Aufgabe", Titel: "Bestand aufmessen", Erledigt: true, Datum: t0 - DAY, Von: "09:00", Bis: "11:30", Dauer: 2.5 },
+    { Art: "Notiz", Titel: "Zufahrt nur über den Musterweg", Notiz: "Bauherr wünscht keine Baufahrzeuge in der Gartenstraße.", Erledigt: true, Datum: t0 }
+  ].map(x => ({ Projekt: pid, Angelegt: now, ...x }));
+  const keys = [...new Set(L.flatMap(Object.keys))];
+  await apply([["BulkAddRecord", T.log, L.map(() => null), Object.fromEntries(keys.map(k => [k, L.map(x => x[k] ?? null)]))]]);
+}
 
 // ---------- Ereignisse ----------
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled) return;
-  const fn = ACT[el.dataset.act]; if (!fn) return;
+  const fn = ACT[el.dataset.act];
+  if (!fn) return;
   e.preventDefault();
   try { await fn(el, e); } catch (err) { console.error(err); toast("Fehler: " + (err.message || err), 6000); }
+});
+document.addEventListener("change", async e => {
+  if (e.target.id === "lvSwitch") { await flushAll(); openLv(Number(e.target.value), ui.step); }
 });
 
 // Grist meldet Änderungen → neu laden, aber nie während der Eingabe
@@ -73,17 +145,18 @@ async function refresh() {
 }
 function isTyping() {
   const a = document.activeElement;
-  return $("dlg").open || ui.ask || $("pmenu") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && (a.value || a.closest("#pform")));
+  if (a?.id === "qi" && !a.value) return pendingSaves() || $("dlg").open;   // leeres Logbuch-Eingabefeld hält nichts auf
+  return pendingSaves() || $("dlg").open || ui.ask || $("pmenu") || (a && a.closest?.("#main") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 
 async function init() {
   grist.ready({ requiredAccess: "full", allowSelectBy: false });
+  grist.onOptions(opts => { settings = { ...DEFAULT_SETTINGS, ...(opts || {}) }; if (!isTyping() && document.body.dataset.screen) renderAll(); });
   grist.onRecords(() => scheduleRefresh());
   grist.on("message", m => { if (m && (m.dataChange || m.tableId)) scheduleRefresh(); });
-  // Projektwahl aus der LV-App übernehmen, wenn dort gewechselt wird
-  window.addEventListener("storage", e => { if (e.key === "lv1.proj" && Number(e.newValue) && Number(e.newValue) !== ui.projId) { ui.projId = Number(e.newValue); renderAll(); } });
-  try { await fetchAll(); }
-  catch (e) { console.error(e); $("app").innerHTML = `<div class="setup"><h1>Keine Verbindung zu Grist</h1><p>Bitte beim Widget die Zugriffsebene „Vollständiger Dokumentzugriff“ einstellen.</p></div>`; return; }
+  status("Laden …");
+  try { await fetchAll(); status(""); }
+  catch (e) { console.error(e); $("main").innerHTML = `<div class="center-card card"><h2>Keine Verbindung zu Grist</h2><p>Bitte beim Widget die Zugriffsebene „Vollständiger Dokumentzugriff“ einstellen.</p></div>`; return; }
   renderAll();
 }
 init();

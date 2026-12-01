@@ -1,63 +1,125 @@
 // ======================================================
-// BÜRO-APP · Kern: Datenmodell, Grist-Zugriff, Zustand, Hilfen
-// Ladereihenfolge: kern → logbuch → seiten → app
+// LV-APP · Kern: Datenmodell, Grist-Zugriff, Zustand, Hilfen
+// Klassische Skripte mit gemeinsamen Globals. Ladereihenfolge:
+// kern → rechnen → ausgabe → start → schreiben → ausschreiben → vergeben → einstellungen → buero → app
 // ======================================================
 "use strict";
 
-const VERSION = "0.1.0";
+const VERSION = "1.2.0";
 
 // ------------------------------------------------------
-// DATENMODELL
-// Projekte ist dieselbe Tabelle wie in der LV-App. Logbuch gehört der Büro-App.
-// LVs, Titel und Positionen werden nur gelesen (wenn die LV-App im selben Dokument ist).
+// DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)
 // ------------------------------------------------------
-const T = { projekte: "Projekte", log: "Logbuch", lvs: "Leistungsverzeichnisse", titel: "Titel", pos: "Positionen" };
+const T = {
+  projekte: "Projekte", lvs: "Leistungsverzeichnisse", titel: "Titel", pos: "Positionen",
+  vars: "Variablen", firmen: "Firmen", angebote: "Angebote", preise: "Angebotspreise",
+  log: "Logbuch"
+};
 const ch = list => JSON.stringify({ choices: list });
-const ARTEN = ["Aufgabe", "Notiz", "Zeit"];
-const TZ = "Europe/Berlin";
+const EUR = JSON.stringify({ decimals: 2, maxDecimals: 2, numMode: "currency", currency: "EUR" });
+const STAND = ["Entwurf", "Ausschreibung", "Beauftragt"];
+const POSTYP = ["Normal", "Eventualposition", "Bedarfsposition", "Alternativposition"];
+const BID_STATUS = ["angefragt", "abgegeben", "Zuschlag", "Absage", "ausgeschlossen"];
+const EINHEITEN = ["psch", "Stk", "m", "m2", "m3", "lfm", "kg", "t", "h", "Wo"];
 
 const SCHEMA = [
-  { table: T.projekte, key: "projekte", own: true, cols: [
+  { table: T.projekte, cols: [
     { id: "Projektnummer", type: "Text" }, { id: "Projektname", type: "Text" }, { id: "Bauherr", type: "Text" },
     { id: "Strasse", type: "Text", label: "Straße" }, { id: "PLZ", type: "Text" }, { id: "Ort", type: "Text" }
   ]},
-  { table: T.log, key: "log", own: true, cols: [
+  { table: T.lvs, cols: [
+    { id: "LV_Nummer", type: "Text", label: "LV-Nummer" }, { id: "LV_Bezeichnung", type: "Text", label: "LV-Bezeichnung" },
+    { id: "Projekt", type: "Ref:Projekte", show: "Projektname" }, { id: "Gewerk", type: "Text" },
+    { id: "Bearbeitungsstand", type: "Choice", widgetOptions: ch(STAND) },
+    { id: "Vorbemerkung", type: "Text" }, { id: "Nachbemerkung", type: "Text" },
+    { id: "Vergabeverfahren", type: "Text" }, { id: "Angebotsfrist", type: "Text" },
+    { id: "Ausfuehrung", type: "Text", label: "Ausführung" }, { id: "Ort_Angebotsabgabe", type: "Text", label: "Ort Angebotsabgabe" }
+  ]},
+  { table: T.titel, cols: [
+    { id: "Titelnummer", type: "Text" }, { id: "Titelbezeichnung", type: "Text" },
+    { id: "Leistungsverzeichnis", type: "Ref:Leistungsverzeichnisse", show: "LV_Bezeichnung" },
+    { id: "Uebergeordnet", type: "Ref:Titel", label: "Übergeordnet", show: "Titelbezeichnung" },
+    { id: "Sortierung", type: "Numeric" }, { id: "Vorbemerkung", type: "Text" }, { id: "Nachbemerkung", type: "Text" }
+  ]},
+  { table: T.pos, cols: [
+    { id: "Titel", type: "Ref:Titel", show: "Titelbezeichnung" }, { id: "Positionsnummer", type: "Text" },
+    { id: "Sortierung", type: "Numeric" }, { id: "Kurztext", type: "Text" },
+    { id: "Langtext", type: "Text", widgetOptions: JSON.stringify({ wrap: true }) },
+    { id: "Menge", type: "Numeric", widgetOptions: JSON.stringify({ decimals: 3, maxDecimals: 3 }) },
+    { id: "Mengenformel", type: "Text" }, { id: "Einheit", type: "Text" },
+    { id: "Einheitspreis", type: "Numeric", widgetOptions: EUR },
+    { id: "Gesamtpreis", type: "Numeric", isFormula: true, formula: "ROUND(($Menge or 0) * ($Einheitspreis or 0), 2)", widgetOptions: EUR },
+    { id: "Positionstyp", type: "Choice", widgetOptions: ch(POSTYP) },
+    { id: "LV", type: "Ref:Leistungsverzeichnisse", isFormula: true, formula: "$Titel.Leistungsverzeichnis", show: "LV_Bezeichnung" }
+  ]},
+  { table: T.vars, cols: [
+    { id: "Projekt", type: "Ref:Projekte", show: "Projektname" }, { id: "Name", type: "Text" },
+    { id: "Formel", type: "Text", label: "Formel / Wert" },
+    { id: "Wert", type: "Numeric", widgetOptions: JSON.stringify({ decimals: 3, maxDecimals: 6 }) },
+    { id: "Einheit", type: "Text" }, { id: "Sortierung", type: "Numeric" }
+  ]},
+  { table: T.firmen, cols: [
+    { id: "Name", type: "Text" }, { id: "Gewerke", type: "Text" }, { id: "Ansprechpartner", type: "Text" },
+    { id: "E_Mail", type: "Text", label: "E-Mail" }, { id: "Telefon", type: "Text" },
+    { id: "Strasse", type: "Text", label: "Straße" }, { id: "PLZ", type: "Text" }, { id: "Ort", type: "Text" }
+  ]},
+  { table: T.angebote, cols: [
+    { id: "LV", type: "Ref:Leistungsverzeichnisse", show: "LV_Bezeichnung" }, { id: "Firma", type: "Ref:Firmen", show: "Name" },
+    { id: "Status", type: "Choice", widgetOptions: ch(BID_STATUS) }, { id: "Angefragt_am", type: "Date", label: "Angefragt am" },
+    { id: "Eingang", type: "Date" }, { id: "Quelle", type: "Text" },
+    { id: "Nachlass_Prozent", type: "Numeric", label: "Nachlass %" },
+    { id: "Summe_lt_Bieter", type: "Numeric", label: "Summe lt. Bieter", widgetOptions: EUR },
+    { id: "Bemerkung", type: "Text" }
+  ]},
+  { table: T.preise, cols: [
+    { id: "Angebot", type: "Ref:Angebote", show: "id" }, { id: "Position", type: "Ref:Positionen", show: "Positionsnummer" },
+    { id: "EP", type: "Numeric", widgetOptions: EUR }, { id: "Enthalten", type: "Bool" },
+    { id: "GB", type: "Numeric", isFormula: true, formula: "ROUND(($Position.Menge or 0) * ($EP or 0), 2)", widgetOptions: EUR }
+  ]},
+  // Logbuch: Aufgaben, Zeiten und Notizen je Projekt. Eine erledigte Aufgabe mit Dauer ist zugleich ein Zeiteintrag.
+  { table: T.log, cols: [
     { id: "Projekt", type: "Ref:Projekte", show: "Projektname" },
-    { id: "Art", type: "Choice", widgetOptions: ch(ARTEN) },
+    { id: "Art", type: "Choice", widgetOptions: ch(["Aufgabe", "Notiz", "Zeit"]) },
     { id: "Titel", type: "Text" },
     { id: "Notiz", type: "Text", widgetOptions: JSON.stringify({ wrap: true }) },
-    { id: "LV", type: "Ref:Leistungsverzeichnisse", show: "LV_Bezeichnung", needs: T.lvs },
+    { id: "LV", type: "Ref:Leistungsverzeichnisse", show: "LV_Bezeichnung" },
     { id: "Faellig", type: "Date", label: "Fällig", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
     { id: "Erledigt", type: "Bool" },
     { id: "Datum", type: "Date", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
     { id: "Von", type: "Text" }, { id: "Bis", type: "Text" },
     { id: "Dauer", type: "Numeric", label: "Dauer (h)", widgetOptions: JSON.stringify({ decimals: 2, maxDecimals: 2 }) },
-    { id: "Timer_Start", type: "DateTime:" + TZ, label: "Timer seit" },
-    { id: "Angelegt", type: "DateTime:" + TZ }
-  ]},
-  { table: T.lvs, key: "lvs" }, { table: T.titel, key: "titel" }, { table: T.pos, key: "pos" }
+    { id: "Timer_Start", type: "DateTime:Europe/Berlin", label: "Timer seit" },
+    { id: "Angelegt", type: "DateTime:Europe/Berlin" }
+  ]}
 ];
+const DB_KEY = { [T.projekte]: "projekte", [T.lvs]: "lvs", [T.titel]: "titel", [T.pos]: "pos",
+  [T.vars]: "vars", [T.firmen]: "firmen", [T.angebote]: "angebote", [T.preise]: "preise", [T.log]: "log" };
+
+const DEFAULT_SETTINGS = { buero: "", anschrift: "", kontakt: "", mwst: 19, step: 10, logo: "", ansicht: "preise" };
 
 const ACT = {};       // Klick-Aktionen: <button data-act="name">
-const SCREENS = {};   // log | lv | projekt
+const SCREENS = {};   // Darstellung je Bildschirm (log, start, projekt, schreiben, ausschreiben, vergeben …)
 
 // ------------------------------------------------------
 // ZUSTAND
-// Projekt-Auswahl mit denselben Schlüsseln wie die LV-App:
-// beide Widgets liegen auf derselben Adresse und teilen sich so das gewählte Projekt.
 // ------------------------------------------------------
-const db = { projekte: [], log: [], lvs: [], titel: [], pos: [] };
-const has = {};
+const db = { projekte: [], lvs: [], titel: [], pos: [], vars: [], firmen: [], angebote: [], preise: [], log: [] };
 let schema = { missingTables: [], missingCols: [] };
+let settings = { ...DEFAULT_SETTINGS };
 const ui = {
-  screen: localStorage.getItem("bu.screen") || "log",
-  filter: "alles",
-  projId: Number(localStorage.getItem("lv1.proj")) || null,
-  recent: (localStorage.getItem("lv1.recent") || "").split(",").map(Number).filter(Boolean),
-  ask: null
+  screen: localStorage.getItem("lv1.screen") || "log",     // log (01 Logbuch) | start (02 LVs) | projekt (03 Projektdaten) | lv (im LV)
+  step: Number(localStorage.getItem("lv1.step")) || 1,      // 1 Schreiben · 2 Ausschreiben · 3 Vergeben
+  lvId: Number(localStorage.getItem("lv1.lv")) || null,
+  projId: Number(localStorage.getItem("lv1.proj")) || null,   // gewähltes Projekt
+  recent: (localStorage.getItem("lv1.recent") || "").split(",").map(Number).filter(Boolean),  // zuletzt benutzte Projekte
+  posId: null, titleId: null,
+  filter: "alles",   // Logbuch: alles | Aufgabe | Zeit | Notiz
+  ask: null          // Logbuch: Aufgabe, die gerade abgehakt wird (Abfrage der Zeit)
 };
 function saveUi() {
-  localStorage.setItem("bu.screen", ui.screen);
+  localStorage.setItem("lv1.screen", ui.screen);
+  localStorage.setItem("lv1.step", ui.step);
+  localStorage.setItem("lv1.lv", ui.lvId || "");
   localStorage.setItem("lv1.proj", ui.projId || "");
   localStorage.setItem("lv1.recent", ui.recent.join(","));
 }
@@ -69,6 +131,8 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
 const br = v => esc(v).replace(/\r?\n/g, "<br>");
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const round2 = v => Math.round((num(v) + Number.EPSILON) * 100) / 100;
+const pad = (v, n) => String(v ?? "").trim().padStart(n, "0");
 const isTrue = v => v === true || v === 1 || v === "true";
 function refId(v) {
   if (Array.isArray(v)) return v.length > 1 && v[0] === "R" ? refId(v[2]) : null;
@@ -80,103 +144,98 @@ function rows(table) {
   const keys = Object.keys(table).filter(k => k !== "id");
   return table.id.map((id, i) => { const r = { id }; for (const k of keys) r[k] = table[k][i]; return r; });
 }
-const byId = (list, id) => list.find(r => r.id === id) || null;
-const fmtMoney = v => num(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-// ---------- Datum: Grist speichert Date als Sekunden ab 1970, Mitternacht UTC ----------
-const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-const DAY = 86400;
-const nowSec = () => Math.floor(Date.now() / 1000);
-function localDay(ms = Date.now()) { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 1000; }
-const today = () => localDay();
-const dOf = s => new Date(s * 1000);
-const two = n => String(n).padStart(2, "0");
-function fmtDay(s, withWd = true) {
-  if (!s) return "";
-  const d = dOf(s);
-  return (withWd ? WD[d.getUTCDay()] + " " : "") + `${two(d.getUTCDate())}.${two(d.getUTCMonth() + 1)}.`;
-}
-const fmtDayY = s => s ? fmtDay(s, false) + dOf(s).getUTCFullYear() : "";
-const weekStart = s => s - ((dOf(s).getUTCDay() + 6) % 7) * DAY;
-function isoWeek(s) {
-  const d = dOf(s); const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - y0) / 864e5 + 1) / 7);
-}
-const monthStart = s => { const d = dOf(s); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000; };
-const addMonths = (s, n) => { const d = dOf(s); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1) / 1000; };
-const clock = ms => { const d = new Date(ms); return `${two(d.getHours())}:${two(d.getMinutes())}`; };
-function dateInput(s) { if (!s) return ""; const d = dOf(s); return `${d.getUTCFullYear()}-${two(d.getUTCMonth() + 1)}-${two(d.getUTCDate())}`; }
-function fromDateInput(v) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000 : null; }
-
-// ---------- Dauer: Stunden als Dezimalzahl, Anzeige h:mm ----------
-function fmtH(h) {
-  const m = Math.round(num(h) * 60);
-  return `${Math.floor(m / 60)}:${two(m % 60)}`;
-}
-const fmtHd = h => num(h).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " h";
-// "1:30" · "1,5" · "1.5h" · "90m" · "45 min" → Stunden
-function parseDauer(t) {
-  const s = String(t || "").trim().toLowerCase().replace(/\s+/g, "");
+// "1.250,50" · "1250,5" · "12.5" → Zahl
+function parseDe(text) {
+  let s = String(text ?? "").trim().replace(/\s|€/g, "").replace("−", "-");
   if (!s) return 0;
-  let m = /^(\d+):(\d{1,2})h?$/.exec(s); if (m) return +m[1] + +m[2] / 60;
-  m = /^(\d+(?:[.,]\d+)?)(m|min)$/.exec(s); if (m) return parseFloat(m[1].replace(",", ".")) / 60;
-  m = /^(\d+(?:[.,]\d+)?)(h|std)?$/.exec(s); if (m) return parseFloat(m[1].replace(",", "."));
-  return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  return num(s);
 }
-// "8" · "8:30" · "830" → "08:30"
-function normTime(t) {
-  const s = String(t || "").trim(); if (!s) return "";
-  let m = /^(\d{1,2})(?::|\.)?(\d{2})?$/.exec(s);
-  if (!m) return null;
-  const h = +m[1], mi = m[2] ? +m[2] : 0;
-  return h < 24 && mi < 60 ? `${two(h)}:${two(mi)}` : null;
+const fmtMoney = v => num(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtQty = v => num(v).toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const fmtIn = (v, d) => v === null || v === undefined || v === "" ? "" : num(v).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: d });
+const fmtPct = v => (v > 0 ? "+ " : v < 0 ? "− " : "") + Math.abs(v).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";
+const today = () => new Date().toLocaleDateString("de-DE");
+const dateSec = () => Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 1000);
+const fmtDateSec = s => s ? new Date(s * 1000).toLocaleDateString("de-DE", { timeZone: "UTC" }) : "";
+const unitLabel = u => String(u || "").replace(/^m2$/, "m²").replace(/^m3$/, "m³");
+
+function typeKey(p) {
+  const t = String(p?.Positionstyp || "").toLowerCase();
+  if (t.startsWith("eventual")) return "eventual";
+  if (t.startsWith("bedarf")) return "bedarf";
+  if (t.startsWith("alternativ")) return "alternativ";
+  return "normal";
 }
-const minutes = t => { const m = /^(\d{2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
-function spanH(von, bis) {
-  const a = minutes(von), b = minutes(bis);
-  if (a === null || b === null) return 0;
-  return ((b - a + 1440) % 1440) / 60;
-}
+const TYPE_LABEL = { normal: "Normal", eventual: "Eventual", bedarf: "Bedarf", alternativ: "Alternativ" };
+const TYPE_VALUE = { normal: "Normal", eventual: "Eventualposition", bedarf: "Bedarfsposition", alternativ: "Alternativposition" };
+const counts = p => typeKey(p) === "normal";
+const lineTotal = p => round2(num(p.Menge) * num(p.Einheitspreis));
 
 // ------------------------------------------------------
-// ABFRAGEN
+// MODELL
 // ------------------------------------------------------
-const proj = () => byId(db.projekte, ui.projId) || null;
+const byId = (list, id) => list.find(r => r.id === id);
+const lv = () => byId(db.lvs, ui.lvId);
+const projectOf = l => byId(db.projekte, refId(l?.Projekt));
+// Aktuelles Projekt: im LV das Projekt des LV, sonst das gewählte (oder zuletzt/erste vorhandene)
+const project = () => {
+  if (ui.screen === "lv" && lv()) return projectOf(lv());
+  return byId(db.projekte, ui.projId) || ui.recent.map(id => byId(db.projekte, id)).find(Boolean) || projSorted()[0] || null;
+};
 const projSorted = () => [...db.projekte].sort((a, b) => String(b.Projektnummer || "").localeCompare(String(a.Projektnummer || ""), "de", { numeric: true }));
+function rememberProject(id) {
+  if (!id) return;
+  ui.projId = id;
+  ui.recent = [id, ...ui.recent.filter(x => x !== id)].slice(0, 5);
+}
+const lvLabel = l => `LV ${l?.LV_Nummer || "?"} ${l?.LV_Bezeichnung || ""}`.trim();
 const projLabel = p => p ? (p.Projektname || p.Projektnummer || "Projekt") : "";
-const logOf = pid => db.log.filter(r => refId(r.Projekt) === pid);
-const lvsOf = pid => db.lvs.filter(l => refId(l.Projekt) === pid).sort((a, b) => String(a.LV_Nummer || "").localeCompare(String(b.LV_Nummer || ""), "de", { numeric: true }));
-const lvLabel = l => l ? `LV ${l.LV_Nummer || "?"}` : "";
-const isOpen = r => r.Art === "Aufgabe" && !isTrue(r.Erledigt);
-const isRunning = r => num(r.Timer_Start) > 0;
-const running = () => db.log.find(isRunning) || null;
-const elapsedH = r => isRunning(r) ? Math.max(0, nowSec() - num(r.Timer_Start)) / 3600 : 0;
-const hoursOf = r => (isOpen(r) ? 0 : num(r.Dauer));
-const dayOf = r => num(r.Datum) || (num(r.Angelegt) ? localDay(num(r.Angelegt) * 1000) : 0);
-function sumH(list, from = null, to = null) {
-  return list.reduce((s, r) => { const d = dayOf(r); return (from === null || (d >= from && d < to)) ? s + hoursOf(r) : s; }, 0);
+const stand = l => STAND.includes(l?.Bearbeitungsstand) ? l.Bearbeitungsstand : "Entwurf";
+const isLocked = (l = lv()) => stand(l) !== "Entwurf";
+const bySort = (a, b) => num(a.Sortierung) - num(b.Sortierung) || a.id - b.id;
+const parentOf = t => refId(t?.Uebergeordnet);
+const titlesOf = lvId => db.titel.filter(t => refId(t.Leistungsverzeichnis) === lvId);
+function childrenOf(parentId, lvId = ui.lvId) {
+  return titlesOf(lvId).filter(t => (parentOf(t) || null) === (parentId || null)).sort(bySort);
 }
-// Netto-Summe eines LV wie in der LV-App: nur normale Positionen
-function lvNetto(lvId) {
-  const tids = new Set(db.titel.filter(t => refId(t.Leistungsverzeichnis) === lvId).map(t => t.id));
-  return db.pos.filter(p => tids.has(refId(p.Titel)) && (!p.Positionstyp || p.Positionstyp === "Normal"))
-    .reduce((s, p) => s + (p.Gesamtpreis != null ? num(p.Gesamtpreis) : num(p.Menge) * num(p.Einheitspreis)), 0);
+const positionsOf = tid => db.pos.filter(p => refId(p.Titel) === tid).sort(bySort);
+function ancestors(t) {
+  const chain = []; let cur = t, g = 0;
+  while (cur && g++ < 10) { chain.unshift(cur); cur = byId(db.titel, parentOf(cur)); }
+  return chain;
 }
+const level = t => ancestors(t).length;
+const nodeOz = t => ancestors(t).map(a => pad(a.Titelnummer, 2)).join(".");
+const nodeName = t => t?.Titelbezeichnung || "Ohne Bezeichnung";
+function walk(parentId = null, lvId = ui.lvId, out = []) {
+  for (const t of childrenOf(parentId, lvId)) { out.push(t); walk(t.id, lvId, out); }
+  return out;
+}
+function nodeTotal(tid) {
+  let s = positionsOf(tid).filter(counts).reduce((a, p) => a + lineTotal(p), 0);
+  for (const c of childrenOf(tid, refId(byId(db.titel, tid)?.Leistungsverzeichnis))) s += nodeTotal(c.id);
+  return round2(s);
+}
+const lvTotal = (lvId = ui.lvId) => round2(childrenOf(null, lvId).reduce((s, t) => s + nodeTotal(t.id), 0));
+const lvPositions = (lvId = ui.lvId) => walk(null, lvId).flatMap(t => positionsOf(t.id));
+const mwstRate = () => num(settings.mwst) / 100;
+const stepPos = () => Math.max(1, Math.round(num(settings.step)) || 10);
+const makePosOz = (t, i) => `${nodeOz(t)}.${pad((i + 1) * stepPos(), 4)}`;
 
 // ------------------------------------------------------
 // GRIST: LADEN, SPEICHERN, EINRICHTEN
 // ------------------------------------------------------
 async function fetchAll() {
-  const res = await Promise.all(SCHEMA.map(d => grist.docApi.fetchTable(d.table).catch(() => null)));
+  const load = id => grist.docApi.fetchTable(id).catch(() => null);
+  const res = await Promise.all(SCHEMA.map(d => load(d.table)));
   schema = { missingTables: [], missingCols: [] };
-  SCHEMA.forEach((d, i) => { has[d.table] = !!res[i]; db[d.key] = rows(res[i]); });
   SCHEMA.forEach((d, i) => {
-    if (!d.own) return;
     const t = res[i];
+    db[DB_KEY[d.table]] = rows(t);
     if (!t) { schema.missingTables.push(d.table); return; }
-    for (const c of d.cols) if (!(c.id in t) && (!c.needs || has[c.needs])) schema.missingCols.push({ table: d.table, ...c });
+    for (const c of d.cols) if (!(c.id in t)) schema.missingCols.push({ table: d.table, ...c });
   });
 }
 
@@ -192,35 +251,41 @@ function toast(msg, ms = 3200) {
   el.textContent = msg; el.hidden = false;
   clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, ms);
 }
-async function apply(actions) {
+
+async function apply(actions, { refresh = true } = {}) {
   if (!actions.length) return null;
   status("Speichern …");
   try {
     const res = await grist.docApi.applyUserActions(actions);
-    await fetchAll();
+    if (refresh) await fetchAll();
     status("Gespeichert", "ok");
     return res;
   } catch (e) {
-    console.error(e); status("Fehler", "err");
+    console.error(e);
+    status("Fehler", "err");
     toast("Speichern fehlgeschlagen: " + (e.message || e), 6000);
     throw e;
   }
 }
+const retIds = res => (res?.retValues || []).map(v => Array.isArray(v) ? v : refId(v));
 const newId = (res, i = 0) => refId(res?.retValues?.[i]);
-const colInfo = c => ({ type: c.type, isFormula: false, label: c.label || c.id, ...(c.widgetOptions ? { widgetOptions: c.widgetOptions } : {}) });
 
+const colInfo = c => ({ type: c.type, isFormula: !!c.isFormula, formula: c.formula || "", label: c.label || c.id,
+  ...(c.widgetOptions ? { widgetOptions: c.widgetOptions } : {}) });
+
+// Legt fehlende Tabellen und Spalten an: erst Tabellen mit einfachen Spalten, dann Referenzen und Formeln
 async function setupSchema() {
   const actions = [], later = [];
   for (const d of SCHEMA) {
-    if (!d.own || !schema.missingTables.includes(d.table)) continue;
-    const cols = d.cols.filter(c => !c.needs || has[c.needs]);
-    actions.push(["AddTable", d.table, cols.filter(c => !c.type.startsWith("Ref:")).map(c => ({ id: c.id, ...colInfo(c) }))]);
-    cols.filter(c => c.type.startsWith("Ref:")).forEach(c => later.push({ table: d.table, ...c }));
+    if (!schema.missingTables.includes(d.table)) continue;
+    const plain = d.cols.filter(c => !c.type.startsWith("Ref:") && !c.isFormula);
+    actions.push(["AddTable", d.table, plain.map(c => ({ id: c.id, ...colInfo(c) }))]);
+    d.cols.filter(c => c.type.startsWith("Ref:") || c.isFormula).forEach(c => later.push({ table: d.table, ...c }));
   }
   const added = [...later, ...schema.missingCols];
   for (const c of added) actions.push(["AddColumn", c.table, c.id, colInfo(c)]);
   await apply(actions);
-  await setRefDisplay(added.filter(c => c.show));
+  await setRefDisplay(added.filter(c => c.show && c.show !== "id"));
   await fetchAll();
 }
 // Referenzspalten zeigen in Grist Namen statt Zeilennummern
@@ -243,9 +308,40 @@ async function setRefDisplay(refCols) {
 }
 
 // ------------------------------------------------------
-// DIALOG (ein gemeinsames Fenster)
+// OZ: Nummerieren (nur im Entwurf), freie Nummer bei festen OZ
 // ------------------------------------------------------
-function dialog(html, { onSubmit = null, onOpen = null, wide = false } = {}) {
+function renumberActions(lvId = ui.lvId) {
+  if (isLocked(byId(db.lvs, lvId))) return [];
+  const actions = [];
+  const upd = (table, row, values) => {
+    if (Object.keys(values).some(k => String(row[k] ?? "") !== String(values[k]))) {
+      Object.assign(row, values); actions.push(["UpdateRecord", table, row.id, values]);
+    }
+  };
+  const visit = parentId => {
+    childrenOf(parentId, lvId).forEach((t, i) => upd(T.titel, t, { Titelnummer: pad(i + 1, 2), Sortierung: i + 1 }));
+    childrenOf(parentId, lvId).forEach(t => {
+      positionsOf(t.id).forEach((p, i) => upd(T.pos, p, { Positionsnummer: makePosOz(t, i), Sortierung: i + 1 }));
+      visit(t.id);
+    });
+  };
+  visit(null);
+  return actions;
+}
+function freeOz(t, before, after) {
+  const st = stepPos();
+  const tail = p => num(String(p?.Positionsnummer || "").split(".").pop());
+  const a = before ? tail(before) : 0;
+  const b = after ? tail(after) : a + 2 * st;
+  const n = after ? Math.floor((a + b) / 2) : a + st;
+  if (n <= a || n >= b) return null;
+  return `${nodeOz(t)}.${pad(n, 4)}`;
+}
+
+// ------------------------------------------------------
+// DIALOGE (ein gemeinsames Fenster)
+// ------------------------------------------------------
+function dialog(html, { wide = false, onSubmit = null, onOpen = null } = {}) {
   const d = $("dlg");
   d.className = wide ? "wide" : "";
   d.innerHTML = `<form method="dialog" class="dlg-form">${html}</form>`;
@@ -257,15 +353,24 @@ function dialog(html, { onSubmit = null, onOpen = null, wide = false } = {}) {
     if (onSubmit) { const keep = await onSubmit(new FormData(f), btn?.value, f); if (keep === false) return; }
     d.close();
   });
-  d.querySelectorAll('button[value="cancel"], button[value="del"]').forEach(b => b.formNoValidate = true);
+  d.querySelectorAll('button[value="cancel"], button[value="del"]').forEach(b => b.formNoValidate = true);   // Abbrechen geht auch bei leeren Pflichtfeldern
+  d.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => d.close()));
   if (!d.open) d.showModal();
   onOpen?.(f);
   return f;
 }
-function confirmBox(text, okLabel = "OK") {
+function confirmBox(text, okLabel = "OK", danger = false) {
   return new Promise(res => {
-    dialog(`<p class="dlg-text">${br(text)}</p><div class="dlg-btns"><button value="cancel" class="btn">Abbrechen</button><button value="ok" class="btn p">${esc(okLabel)}</button></div>`,
+    dialog(`<p class="dlg-text">${esc(text).replace(/\n/g, "<br>")}</p>
+      <div class="dlg-btns"><button value="cancel" class="btn">Abbrechen</button><button value="ok" class="btn ${danger ? "danger" : "p"}">${esc(okLabel)}</button></div>`,
       { onSubmit: () => res(true) });
     $("dlg").addEventListener("close", () => res(false), { once: true });
   });
 }
+
+function downloadBlob(blob, name) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+const fileSafe = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "_").replace(/_+/g, "_");
