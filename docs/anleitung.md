@@ -67,7 +67,7 @@ Ein Klick auf ein LV öffnet es. Die Leiste links wird dann schmal. Oben stehen 
 
 Direkt in die Felder schreiben. Gespeichert wird beim Verlassen eines Feldes. Löschen geht nur, solange das Projekt keine LVs und keine Logbuch-Einträge hat.
 
-Drucken öffnet ein neues Fenster. Dort „Als PDF speichern“ wählen. Falls nichts passiert: Pop-ups für die Grist-Adresse erlauben.
+Drucken öffnet zuerst eine **Druckvorschau** in einem neuen Fenster: alle Seiten, oben „Schließen“ und „Drucken“. Im Druckfenster „Als PDF speichern“ wählen. Falls kein Fenster aufgeht: Pop-ups für die Grist-Adresse erlauben.
 
 ## 4. Update auf eine neue Version
 

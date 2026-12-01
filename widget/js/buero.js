@@ -365,7 +365,7 @@ ACT.print = el => {
   dialog(`<h2>${kind === "stunden" ? "Stundenliste" : "Bautagebuch"} drucken</h2>
     <div class="opts">${ranges().map(([k, l, a, b], i) => `<label><input type="radio" name="r" value="${k}" ${i === (kind === "stunden" ? 3 : 0) ? "checked" : ""}><div>${l}<small>${a ? fmtDayY(a) + " – " + fmtDayY(b - DAY) : "alle Einträge"}</small></div></label>`).join("")}
     <label><input type="radio" name="r" value="frei"><div>Zeitraum<small><input type="date" name="von"> – <input type="date" name="bis"></small></div></label></div>
-    <div class="dlg-btns"><button value="cancel" class="btn">Abbrechen</button><button value="ok" class="btn p">Drucken</button></div>`,
+    <div class="dlg-btns"><button value="cancel" class="btn">Abbrechen</button><button value="ok" class="btn p">Vorschau</button></div>`,
   { onSubmit: fd => {
       let a, b; const k = fd.get("r");
       if (k === "frei") { a = fromDateInput(fd.get("von")); b = fromDateInput(fd.get("bis")); if (!a || !b) { toast("Bitte Von und Bis wählen."); return false; } b += DAY; }
@@ -418,11 +418,7 @@ function printDoc(kind, a, b) {
     <div class="sum"><span>Summe</span><b class="n">${fmtH(total)} h</b></div>
     ${kind === "stunden" ? `<div class="sign"><div>Datum, Unterschrift</div><div>Datum, Unterschrift Bauherr</div></div>` : ""}
   </body></html>`;
-  const fr = document.createElement("iframe");
-  fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
-  document.body.appendChild(fr);
-  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
-  setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { console.error(e); } setTimeout(() => fr.remove(), 60000); }, 300);
+  openPreviewDoc(`${title} ${p?.Projektnummer || ""}`.trim(), html);
 }
 
 // ======================================================

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.3.0 – 01.12.2026
+
+- **Druckvorschau:** Jeder Ausdruck (Kostenanschlag, Ausschreibung, Kurz-LV, Preisspiegel, Vergabevorschlag, Stundenliste, Bautagebuch) öffnet zuerst eine Vorschau mit allen Seiten auf grauem Grund. Oben stehen die Seitenzahl, „Schließen“ und „Drucken“. Gedruckt wird erst nach dem Klick auf „Drucken“, als PDF über „Als PDF speichern“.
+
 ## 1.2.0 – 01.12.2026
 
 Die Büro-App ist jetzt Teil der LV-App. Eine App, ein Grist-Dokument, ein Projekt im Blick.

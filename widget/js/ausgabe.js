@@ -66,16 +66,43 @@ function officeHead() {
   return `<div class="office"><div>${left || "&nbsp;"}</div>${s.logo ? `<img src="${esc(s.logo)}">` : ""}</div>`;
 }
 
-function openPrint(title, body, { foot = "", landscape = false } = {}) {
+// Druckvorschau: eigenes Fenster mit Leiste „Drucken / Schließen“. Gedruckt wird erst auf Klick.
+const PREVIEW_CSS = `@media screen{
+  html{background:#e9e9e9}body{margin:0;padding:64px 0 40px}
+  .pv-bar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px;background:#fff;border-top:6px solid #111;border-bottom:1px solid #111;font:14px Inter,"Helvetica Neue",Arial,sans-serif;color:#111}
+  .pv-bar b{font-weight:400;font-size:16px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-bar small{color:#7a7a7a;margin-right:8px}
+  .pv-bar button{font:inherit;border:1px solid #111;background:#fff;padding:7px 16px;cursor:pointer}
+  .pv-bar button.p{background:#111;color:#fff}.pv-bar button.p:hover{background:#e8410c;border-color:#e8410c}
+  .pagedjs_pages{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .pagedjs_page{background:#fff;border:1px solid #bdbdbd}
+  body.pv-plain>.pv-doc{background:#fff;width:210mm;min-height:297mm;margin:0 auto;padding:16mm 14mm 16mm 18mm;box-sizing:border-box;border:1px solid #bdbdbd}
+}
+@media print{.pv-bar{display:none!important}body.pv-plain>.pv-doc{padding:0}}`;
+const previewBar = title => `<div class="pv-bar"><b>Druckvorschau · ${esc(title)}</b><small id="pvInfo"></small><button onclick="window.close()">Schließen</button><button class="p" onclick="window.print()">Drucken</button></div>`;
+function openWin() {
   const w = window.open("", "_blank");
-  if (!w) { toast("Das Druckfenster wurde blockiert. Bitte Pop-ups für Grist erlauben."); return; }
+  if (!w) toast("Das Vorschaufenster wurde blockiert. Bitte Pop-ups für Grist erlauben.");
+  return w;
+}
+function openPrint(title, body, { foot = "", landscape = false } = {}) {
+  const w = openWin(); if (!w) return;
   const base = new URL("./", location.href).href;
   w.document.open();
   w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><base href="${esc(base)}"><title>${esc(title)}</title>
 <style>${PRINT_CSS}:root{--foot:"${String(foot).replace(/"/g, "'")}"}${landscape ? "@page{size:A4 landscape}" : ""}</style>
-<script>window.PagedConfig={after:()=>setTimeout(()=>window.print(),300)};<\/script>
+<script>window.PagedConfig={after:f=>{var st=document.createElement("style");st.textContent=${JSON.stringify(PREVIEW_CSS).replace(/</g, "\\u003c")};document.head.appendChild(st);
+  document.body.insertAdjacentHTML("afterbegin",${JSON.stringify(previewBar(title)).replace(/</g, "\\u003c")});
+  var n=document.querySelectorAll(".pagedjs_page").length;document.getElementById("pvInfo").textContent=n+(n===1?" Seite":" Seiten");}};<\/script>
 <script src="vendor/paged.polyfill.min.js"><\/script></head><body>${body}</body></html>`);
   w.document.close();
+}
+// Einfache Ausdrucke ohne Seitenumbruch-Werkzeug (Stundenliste, Bautagebuch): ganzes HTML-Dokument in die Vorschau
+function openPreviewDoc(title, html) {
+  const w = openWin(); if (!w) return;
+  const doc = html.replace("</head>", `<style>${PREVIEW_CSS}</style></head>`)
+    .replace(/<body([^>]*)>/, `<body$1 class="pv-plain">${previewBar(title)}<div class="pv-doc">`).replace("</body>", "</div></body>");
+  w.document.open(); w.document.write(doc); w.document.close();
 }
 
 function lvPrintHtml(mode, l = lv()) {
