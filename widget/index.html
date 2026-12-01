@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Büro-App</title>
+  <!-- Grist Plugin-API. Bei self-hosted Grist geht auch: https://<dein-grist>/grist-plugin-api.js -->
+  <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+  <script>
+    // Demo ohne Grist: index.html?demo (Beispieldaten) oder ?demo=leer (leere Grist-Datei)
+    if (new URLSearchParams(location.search).has("demo")) document.write('<script src="../dev/mock-grist.js?v=0.1.0"><\/script>');
+  </script>
+  <link rel="stylesheet" href="style.css?v=0.1.0">
+</head>
+<body>
+<div id="app" class="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" hidden></div>
+<script src="js/kern.js?v=0.1.0"></script>
+<script src="js/logbuch.js?v=0.1.0"></script>
+<script src="js/seiten.js?v=0.1.0"></script>
+<script src="js/app.js?v=0.1.0"></script>
+</body>
+</html>
