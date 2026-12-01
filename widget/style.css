@@ -312,7 +312,7 @@ body[data-mode="lv"] #status { top: 30px; right: 74px; }
 .rail .sw { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .rail .sw b { font-weight: 500; } .rail .sw button { letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
 .rail .sw button:hover { color: var(--a); }
-.rail .pnr { font: 300 64px/0.9 var(--font); letter-spacing: -.04em; margin: 18px 0 8px; word-break: break-all; }
+.rail .pnr { font: 300 51px/0.9 var(--font); letter-spacing: -.04em; margin: 18px 0 8px; word-break: break-all; }
 .rail .pnm { font: 400 20px/1.2 var(--font); letter-spacing: -.01em; }
 .rail .pmeta { font-size: 12.5px; color: var(--m); margin-top: 8px; }
 .nav a { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; padding: 14px 22px; border-bottom: 1px solid var(--k); font-size: 15px; cursor: pointer; position: relative; }
@@ -477,10 +477,10 @@ table.ps th.win .rkc { background: var(--a); border-color: var(--a); color: #fff
 .tabs2 .on { border-color: var(--k); }
 
 /* ---------- Projektseiten (01 Logbuch, 02 LVs, 03 Projektdaten) ---------- */
-.main.pg { display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+.main.pg { display: grid; grid-template-rows: auto 1fr; overflow: hidden; padding: 0; }
 .pg button { font: inherit; color: inherit; }
 .pg .hd { display: flex; align-items: flex-end; border-bottom: 1px solid var(--k); padding: 18px 32px 0; min-height: 85px; gap: 16px; }
-.pg .hd h1 { font: 300 44px/1 var(--font); letter-spacing: -.035em; padding-bottom: 16px; margin: 0; }
+.pg .hd h1 { font: 300 37px/1 var(--font); letter-spacing: -.035em; padding-bottom: 16px; margin: 0; }
 .pg .hdr { margin-left: auto; }
 .pg .hdr > .btn { margin-bottom: 14px; }
 .pg .tabs { display: flex; }
@@ -554,13 +554,13 @@ table.ps th.win .rkc { background: var(--a); border-color: var(--a); color: #fff
 @media (max-width: 1100px) {
   body[data-screen="vergeben"] .stage { left: calc(var(--rail) + 250px); }
   body[data-mode="page"] { --rail: 240px; }
-  .rail .pnr { font-size: 48px; }
+  .rail .pnr { font-size: 38px; }
 }
 @media (max-width: 900px) {
   body[data-mode="page"] { overflow: auto; --rail: 0px; }
   body[data-mode="page"] .rail { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--k); margin-top: 6px; }
   body[data-mode="page"] .rail .blk { padding: 12px 16px; }
-  body[data-mode="page"] .rail .pnr { font-size: 40px; margin: 10px 0 4px; }
+  body[data-mode="page"] .rail .pnr { font-size: 32px; margin: 10px 0 4px; }
   body[data-mode="page"] .rail .pmeta, body[data-mode="page"] .rail .grow, body[data-mode="page"] .rail .set { display: none; }
   body[data-mode="page"] .nav { display: flex; }
   body[data-mode="page"] .nav a { flex: 1; grid-template-columns: 1fr; padding: 10px 12px; font-size: 13px; border-right: 1px solid var(--k); }
@@ -568,7 +568,7 @@ table.ps th.win .rkc { background: var(--a); border-color: var(--a); color: #fff
   body[data-mode="page"] .tm { min-height: 0; padding: 10px 16px; } body[data-mode="page"] .tm b { font-size: 22px; }
   body[data-mode="page"] .main, body[data-mode="page"] .foot { position: static; height: auto; }
   .main.pg { display: block; overflow: visible; }
-  .pg .hd { padding: 12px 16px 0; flex-wrap: wrap; min-height: 0; } .pg .hd h1 { font-size: 30px; padding-bottom: 10px; } .pg .hdr { margin-left: 0; width: 100%; }
+  .pg .hd { padding: 12px 16px 0; flex-wrap: wrap; min-height: 0; } .pg .hd h1 { font-size: 26px; padding-bottom: 10px; } .pg .hdr { margin-left: 0; width: 100%; }
   .pg .tabs button { margin: 0 18px 0 0; padding-bottom: 10px; }
   .pg .body { padding: 0 16px 30px; overflow: visible; }
   .pg .r { grid-template-columns: 26px 1fr auto 34px; } .pg .r .lv, .pg .r .d { display: none; } .pg .r.run .d { display: block; } .pg .r.run .w { display: none; }

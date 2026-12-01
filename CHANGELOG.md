@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.3.1 – 01.12.2026
+
+- Kopfzeile der Leistungsverzeichnisse ist jetzt so hoch wie bei Logbuch und Projektdaten (vorher 30 px zu tief).
+- Seitentitel „Logbuch“, „Leistungsverzeichnisse“, „Projektdaten“ 15 % kleiner (37 statt 44 px).
+- Projektnummer in der Seitenleiste 20 % kleiner (51 statt 64 px).
+
 ## 1.3.0 – 01.12.2026
 
 - **Druckvorschau:** Jeder Ausdruck (Kostenanschlag, Ausschreibung, Kurz-LV, Preisspiegel, Vergabevorschlag, Stundenliste, Bautagebuch) öffnet zuerst eine Vorschau mit allen Seiten auf grauem Grund. Oben stehen die Seitenzahl, „Schließen“ und „Drucken“. Gedruckt wird erst nach dem Klick auf „Drucken“, als PDF über „Als PDF speichern“.
