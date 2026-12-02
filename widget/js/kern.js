@@ -5,7 +5,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "1.5.3";
+const VERSION = "1.5.4";
 
 // ------------------------------------------------------
 // DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)
@@ -154,7 +154,8 @@ const ui = {
   pcol: false,       // Projektspalte neben der Seitenleiste offen
   psw: false,        // Projektspalte: Umschalter oben offen
   pcOpen: {},        // Projektspalte: aufgeklappte Gruppe „Abgeschlossen“ im Umschalter
-  pcFilt: "laufend"  // Projektspalte: Filter der Liste unten
+  pcFilt: "laufend", // Projektspalte: Filter der Liste unten
+  pcDrw: false       // Projektspalte: Liste unten ausgefahren
 };
 if (ui.screen === "projekt") { ui.screen = "log"; ui.pcol = true; }   // früheres Register 03
 function saveUi() {

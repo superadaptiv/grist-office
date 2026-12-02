@@ -729,3 +729,19 @@ table.ps.rt td.g input.q:disabled { border-color: transparent; }
 /* 1.5.3: Linie unter der Projektnummer nicht am gedrehten Knopf (Safari zeichnet sie dort nicht), sondern oben am ersten Register; Projektfeld 1 px kürzer, damit sie auf der Linie der Projektspalte liegt */
 .rail.slim .vnr { border-bottom: 0; height: calc(var(--row) * 3 - 1px); }
 .rail.slim > a[data-s="log"] { border-top: 1px solid var(--k); height: calc(var(--row) * 3 + 1px); }
+/* 1.5.4: Projektliste fährt von unten aus. Zu: nur die Zeile „Projekte“. */
+.pcol .pch.pcfl .pctg { display: flex; align-items: center; gap: 10px; margin-right: auto; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--k); }
+.pcol .pch.pcfl .pctg b { margin: 0; }
+.pcol .pch.pcfl .pctg span { font-size: 10px; color: var(--m); }
+.pcol .pch.pcfl .pctg:hover, .pcol .pch.pcfl .pctg:hover span { color: var(--a); }
+.pcol .pcdrw { flex-shrink: 0; overflow: hidden; max-height: 0; transition: max-height .25s ease; }
+.pcol .pcdrw.open { max-height: calc(var(--li) * 7 + 2px); }
+.pcol .pch.sub.pcfl { height: var(--li); }
+.pcol .pcdrw .pcq { box-sizing: border-box; height: var(--li); width: 100%; display: block; }
+/* 1.5.4: Fußleiste so hoch wie das ⚙-Feld der Leiste und die Zeile „Projekte“ */
+:root { --foot: var(--li); }
+.foot.cells > div { gap: 2px; padding-top: 0; padding-bottom: 0; }
+.foot.cells .lab { font-size: 9px; line-height: 1; }
+.foot.cells .v, .foot.cells .v.sm, .foot .sum { font-size: 14px; line-height: 1.1; }
+.rail.slim .vt { flex-direction: row; gap: 8px; }
+.rail.slim .vt span { margin: 0; width: 10px; height: 10px; }

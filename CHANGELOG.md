@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.4 – 02.12.2026
+
+- **Projektliste fährt von unten aus:** In der Projektspalte steht unten nur die Zeile „Projekte ▴ Laufend Abgeschlossen“. Ein Klick auf „Projekte“ fährt die Liste nach oben aus (höchstens 6 Projekte, dann scrollen; ab 7 Projekten mit Suchfeld, das gleich den Cursor hat), noch ein Klick fährt sie ein. Ein Klick auf Laufend oder Abgeschlossen fährt sie ebenfalls aus.
+- **Fußleiste 44 px hoch** statt 70, so hoch wie das ⚙-Feld der Leiste und die Zeile „Projekte“. Gilt überall, auch für das Zeitfeld unten in der Leiste und „+ Neues Projekt | Projekt löschen“. Beschriftung und Zahlen etwas kleiner, laufende Zeit und Stopp in einer Reihe.
+
 ## 1.5.3 – 02.12.2026
 
 - **Fehler behoben:** Die Linie zwischen Projektnummer und „01 Logbuch“ in der Leiste fehlte in Grist (Safari zeichnet keinen Rand am gedrehten Projektknopf). Sie hängt jetzt oben am Register „01 Logbuch“ und liegt auf der Linie der Projektspalte.

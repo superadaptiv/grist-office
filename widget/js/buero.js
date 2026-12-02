@@ -352,17 +352,25 @@ function projCol(p) {
     </form>
 ` : ""}
     <div class="grow"></div>
-    <div class="pch sub pcfl"><b>Projekte</b>${PROJ_STATUS.map(st => `<button class="pcft ${pcFilt() === st ? "on" : ""}" data-act="pcFilt" data-st="${st}">${st}</button>`).join("")}</div>
+    <div class="pch sub pcfl"><button class="pctg" data-act="pcDrawer" title="Projektliste ein- und ausfahren"><b>Projekte</b><span>${ui.pcDrw ? "▾" : "▴"}</span></button>${PROJ_STATUS.map(st => `<button class="pcft ${pcFilt() === st ? "on" : ""}" data-act="pcFilt" data-st="${st}">${st}</button>`).join("")}</div>
+    <div class="pcdrw ${ui.pcDrw ? "open" : ""}" id="pcDrw">
     ${others.length > 6 ? `<input type="search" id="pcSearch" class="pcq" placeholder="Projekt suchen …" autocomplete="off">` : ""}
     <div id="pcList">${others.map(x => item(x).replace('class="pco"', `class="pco" data-st="${projStatus(x)}" ${projStatus(x) === pcFilt() ? "" : "hidden"}`)).join("")}
-      <div class="pcnone" ${others.some(x => projStatus(x) === pcFilt()) ? "hidden" : ""}>${pcFilt() === "laufend" ? "Keine weiteren laufenden Projekte." : "Keine abgeschlossenen Projekte."}</div></div>
+      <div class="pcnone" ${others.some(x => projStatus(x) === pcFilt()) ? "hidden" : ""}>${pcFilt() === "laufend" ? "Keine weiteren laufenden Projekte." : "Keine abgeschlossenen Projekte."}</div></div></div>
     <div class="pcact"><button class="pco add" data-act="newProject">+ Neues Projekt</button>
     ${p ? `<button class="pcdel" data-act="delProject" ${nLv || nLog ? `disabled title="Geht nur ohne LVs und Logbuch-Einträge."` : ""}>Projekt löschen</button>` : ""}</div>`;
 }
 ACT.pswToggle = () => { ui.psw = !ui.psw; renderAll(); };
 // Filter der Projektliste unten: laufend (Standard) oder abgeschlossen
 const pcFilt = () => ui.pcFilt || "laufend";
-ACT.pcFilt = el => { ui.pcFilt = el.dataset.st; renderAll(); };
+ACT.pcFilt = el => { ui.pcFilt = el.dataset.st; ui.pcDrw = true; renderAll(); };
+// Projektliste von unten ein- und ausfahren (ohne Neuzeichnen, damit es gleitet)
+ACT.pcDrawer = () => {
+  ui.pcDrw = !ui.pcDrw;
+  $("pcDrw")?.classList.toggle("open", ui.pcDrw);
+  const a = document.querySelector("#pcol .pctg span"); if (a) a.textContent = ui.pcDrw ? "▾" : "▴";
+  if (ui.pcDrw) setTimeout(() => $("pcSearch")?.focus(), 200);
+};
 ACT.pcGroup = el => { ui.pcOpen[el.dataset.st] = !ui.pcOpen[el.dataset.st]; renderAll(); };
 document.addEventListener("change", async e => {
   const f = e.target.closest?.("#pform"); const p = project(); if (!f || !p) return;
