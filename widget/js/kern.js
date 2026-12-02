@@ -5,7 +5,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "1.5.1";
+const VERSION = "1.5.3";
 
 // ------------------------------------------------------
 // DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)

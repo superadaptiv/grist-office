@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.5.3 – 02.12.2026
+
+- **Fehler behoben:** Die Linie zwischen Projektnummer und „01 Logbuch“ in der Leiste fehlte in Grist (Safari zeichnet keinen Rand am gedrehten Projektknopf). Sie hängt jetzt oben am Register „01 Logbuch“ und liegt auf der Linie der Projektspalte.
+
+## 1.5.2 – 02.12.2026
+
+- **Fehler behoben:** Wenn keine Zeit lief, war das ⚙-Feld unten in der Leiste nur 44 px hoch. Die Linie darüber lag dann nicht auf der Linie der Fußleiste. Jetzt ist ⚙ ohne laufende Zeit so hoch wie die Fußleiste.
+
 ## 1.5.1 – 02.12.2026
 
 - **Fußleisten überall wie im Logbuch und dezenter:** AVA-Liste und alle vier LV-Schritte haben jetzt Felder mit kleiner Beschriftung oben und dem Wert darunter, je 3 Rasterspalten breit. Zahlen 15 statt 22 px, normale Strichstärke. Die Knöpfe sind Felder bis an den Rand. In der AVA-Liste heißen die Felder „Summe netto“ und „Summe brutto“.

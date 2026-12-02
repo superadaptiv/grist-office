@@ -724,3 +724,8 @@ table.ps.rt td.g input.q:disabled { border-color: transparent; }
 .rail.slim .vs { height: var(--li); box-sizing: border-box; }
 /* 1.5.1: Projektliste zeigt höchstens 6 Zeilen, danach scrollen */
 .pcol #pcList { max-height: calc(var(--li) * 6); overflow-y: auto; flex-shrink: 0; }
+/* 1.5.2: ohne laufende Zeit ist ⚙ das unterste Feld: so hoch wie die Fußleiste, schwarze Linie oben */
+.rail.slim > .vs:last-child { height: var(--foot); border-top-color: var(--k); }
+/* 1.5.3: Linie unter der Projektnummer nicht am gedrehten Knopf (Safari zeichnet sie dort nicht), sondern oben am ersten Register; Projektfeld 1 px kürzer, damit sie auf der Linie der Projektspalte liegt */
+.rail.slim .vnr { border-bottom: 0; height: calc(var(--row) * 3 - 1px); }
+.rail.slim > a[data-s="log"] { border-top: 1px solid var(--k); height: calc(var(--row) * 3 + 1px); }
