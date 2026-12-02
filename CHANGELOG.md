@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.4.3 – 02.12.2026
+
+- **Seitenleiste:** Register heißt jetzt **02 AVA** (der Seitentitel bleibt „Ausschreibung & Vergabe“). Projektfeld, „01 Logbuch“ und „02 AVA“ sind je 3 Rasterzeilen hoch und enden auf Linien der Projektspalte. Beim Überfahren mit der Maus und beim gewählten Register wird die Schrift rot, der orange Balken entfällt.
+- **Unterste Linie durchgehend:** laufende Zeit (bzw. ⚙), „Projekt löschen“ und Fußleiste sind gleich hoch.
+- **Kopfzeile der Seiten** genau 1,5 Rasterzeilen hoch (87 px).
+- **Projektstatus** ist ein Auswahlfeld mit **laufend · abgeschlossen**. „Archiv“ entfällt, so gesetzte Projekte gelten als abgeschlossen.
+- **Projektspalte:** neuer Umschalter **„wechseln ▾“** oben neben „Projekt“ mit den laufenden Projekten, „Abgeschlossen“ zum Aufklappen. Die Liste unten heißt jetzt **„Projekte“** und steht unten bündig über „Projekt löschen“. Die Zeile mit LVs und Einträgen entfällt.
+- **Logbuch:** „Diese Woche“ und „Projekt gesamt“ gleich breit. „Bautagebuch drucken“ und „Stundenliste drucken“ sind grau, solange es nichts zu drucken gibt.
+
 ## 1.4.2 – 02.12.2026
 
 - **Projektspalte:** Projektnummer und ID stehen eine Zeile höher, direkt unter dem Projektnamen. Die Linie darunter schließt mit dem Projektfeld der Leiste ab, die Felder darunter rücken mit nach oben.

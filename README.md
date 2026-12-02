@@ -3,7 +3,7 @@
 Projekte führen und Leistungsverzeichnisse schreiben, ausschreiben und vergeben – als ein Custom Widget für **Grist**.
 Links steht immer eine schmale Leiste mit dem Projekt (Nummer-ID, z. B. „2601-ABC“) und zwei Registern:
 
-| 01 Logbuch | 02 Ausschreibung & Vergabe |
+| 01 Logbuch | 02 AVA |
 |---|---|
 | Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in drei Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben**. |
 

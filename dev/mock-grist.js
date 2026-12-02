@@ -17,8 +17,8 @@
       { Projektnummer: "2602", Kuerzel: "GBA", Projektname: "Garage Birkenallee", Bauherr: "Erika Beispiel", Strasse: "Birkenallee 3", PLZ: "12345", Ort: "Musterstadt", Status: "laufend" },
       { Projektnummer: "2410", Kuerzel: "KTS", Projektname: "Kita Sonnenweg", Bauherr: "Stadt Musterstadt", Ort: "Musterstadt", Status: "abgeschlossen" },
       { Projektnummer: "2603", Kuerzel: "DGU", Projektname: "Dachgeschoss Umbau", Bauherr: "Familie Klein", Ort: "Musterstadt", Status: "laufend" },
-      { Projektnummer: "2305", Kuerzel: "EFW", Projektname: "Neubau EFH Weber", Bauherr: "Familie Weber", Ort: "Beispielheim", Status: "Archiv" },
-      { Projektnummer: "2298", Kuerzel: "SRH", Projektname: "Sanierung Rathaus", Bauherr: "Gemeinde Beispielheim", Ort: "Beispielheim", Status: "Archiv" }]);
+      { Projektnummer: "2305", Kuerzel: "EFW", Projektname: "Neubau EFH Weber", Bauherr: "Familie Weber", Ort: "Beispielheim", Status: "abgeschlossen" },
+      { Projektnummer: "2298", Kuerzel: "SRH", Projektname: "Sanierung Rathaus", Bauherr: "Gemeinde Beispielheim", Ort: "Beispielheim", Status: "abgeschlossen" }]);
     table("Leistungsverzeichnisse", ["LV_Nummer", "LV_Bezeichnung", "Projekt", "Gewerk", "Bearbeitungsstand", "Vorbemerkung", "Nachbemerkung", "Vergabeverfahren", "Angebotsfrist", "Ausfuehrung", "Ort_Angebotsabgabe"], [
       { LV_Nummer: "02", LV_Bezeichnung: "Rohbauarbeiten", Projekt: 1, Gewerk: "Rohbau", Bearbeitungsstand: "Ausschreibung", Vorbemerkung: "Die Baustelle ist über die Musterstraße anfahrbar. Lagerflächen stehen nur im Vorgarten zur Verfügung.\nAlle Leistungen sind nach VOB/C auszuführen. Der Bestand ist während der Arbeiten bewohnt.", Nachbemerkung: "", Vergabeverfahren: "Beschränkte Ausschreibung", Angebotsfrist: "Fr 18.12.2026, 12:00 Uhr", Ausfuehrung: "01.02. – 30.04.2027", Ort_Angebotsabgabe: "Planungsbüro Muster, Beispielweg 2, 12345 Musterstadt" },
       { LV_Nummer: "04", LV_Bezeichnung: "Dachabdichtung", Projekt: 1, Gewerk: "Dach", Bearbeitungsstand: "Entwurf", Vorbemerkung: "" },

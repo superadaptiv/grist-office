@@ -25,18 +25,19 @@ function lvProgress(l) {
 function closeProjMenu() { if (ui.pcol) { ui.pcol = false; renderAll(); } }
 ACT.projMenu = async () => {
   if (ui.pcol) await flushAll();
-  ui.pcol = !ui.pcol; renderAll();
+  ui.pcol = !ui.pcol; ui.psw = false; renderAll();
   if (ui.pcol && !project()) $("pcSearch")?.focus();
 };
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !ui.pcol || $("dlg").open) return;
   if (e.target.closest?.("#pcol input")) e.target.blur();
+  if (ui.psw) { ui.psw = false; renderAll(); return; }
   closeProjMenu();
 });
 
 ACT.pickProject = async el => {
   await flushAll();
-  ui.pcol = false;
+  ui.pcol = false; ui.psw = false;
   rememberProject(Number(el.dataset.id));
   if (ui.screen === "lv") ui.screen = "start";
   ui.posId = null; ui.ask = null;

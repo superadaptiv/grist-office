@@ -62,7 +62,7 @@ ACT.step = async el => { await flushAll(); ui.step = Number(el.dataset.step); sa
 
 // ---------- Einrichtung ----------
 SCREENS.setup = () => ({ main: `<div class="center-card card">
-  <div class="kick">Logbuch · Ausschreibung &amp; Vergabe · Projektdaten</div>
+  <div class="kick">Logbuch · AVA · Projektdaten</div>
   <h1>Willkommen</h1>
   <p>Diese Grist-Datei ist noch leer. Ein Klick legt alle Tabellen an, die die App braucht:</p>
   <p class="muted small">${SCHEMA.map(d => esc(d.table)).join(" · ")}</p>

@@ -27,9 +27,9 @@ Tipp: Die Seite mit dem Widget in Grist so breit wie möglich machen (die andere
 
 ## 3. Arbeiten
 
-Links steht eine schmale Leiste: oben senkrecht das gewählte Projekt als **Nummer-ID** (z. B. „2601-ABC“), darunter die Register **01 Logbuch** und **02 Ausschreibung & Vergabe**, unten ⚙ Einstellungen und die laufende Zeit (■ stoppt sie).
+Links steht eine schmale Leiste: oben senkrecht das gewählte Projekt als **Nummer-ID** (z. B. „2601-ABC“), darunter die Register **01 Logbuch** und **02 AVA**, unten ⚙ Einstellungen und die laufende Zeit (■ stoppt sie).
 
-**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter der **Status** (laufend · abgeschlossen · Archiv), dann **Projekt wechseln** mit den anderen Projekten, nach Projektnummer sortiert. Laufende stehen offen, „Abgeschlossen“ und „Archiv“ sind eingeklappte Gruppen, ein Klick klappt sie auf, die Suche findet alle. Dann „+ Neues Projekt“ und ganz unten „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
+**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Oben neben „Projekt“ öffnet **„wechseln ▾“** eine Liste der laufenden Projekte, „Abgeschlossen“ lässt sich darin aufklappen. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter das Auswahlfeld **Status** (laufend · abgeschlossen), unten bündig die Liste **Projekte** mit den anderen Projekten, nach Projektnummer sortiert. Laufende stehen offen, „Abgeschlossen“ ist eine eingeklappte Gruppe, ein Klick klappt sie auf, die Suche findet alle. Dann „+ Neues Projekt“ und ganz unten „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
 
 ![Projektspalte](bilder/3_Projektspalte.png)
 
@@ -52,7 +52,7 @@ Beim Start einer Ausschreibung und beim Zuschlag schreibt die App selbst eine No
 
 ![Abhaken](bilder/7_Abhaken.png)
 
-### 02 Ausschreibung & Vergabe
+### 02 AVA (Ausschreibung, Vergabe, Abrechnung)
 
 ![LVs](bilder/2_LVs.png)
 
@@ -81,7 +81,7 @@ Drucken öffnet zuerst eine **Druckvorschau** in einem neuen Fenster: alle Seite
 
 | Tabelle | Spalten |
 |---|---|
-| **Projekte** | Projektnummer, Kuerzel (ID), Projektname, Bauherr, Strasse, PLZ, Ort, Status (laufend · abgeschlossen · Archiv) |
+| **Projekte** | Projektnummer, Kuerzel (ID), Projektname, Bauherr, Strasse, PLZ, Ort, Status (laufend · abgeschlossen) |
 | **Leistungsverzeichnisse** | LV_Nummer, LV_Bezeichnung, Projekt → Projekte, Gewerk, Bearbeitungsstand (Entwurf · Ausschreibung · Beauftragt), Vorbemerkung, Nachbemerkung, Vergabeverfahren, Angebotsfrist, Ausfuehrung, Ort_Angebotsabgabe |
 | **Titel** | Titelnummer, Titelbezeichnung, Leistungsverzeichnis → LV, Uebergeordnet → Titel, Sortierung, Vorbemerkung, Nachbemerkung |
 | **Positionen** | Titel → Titel, Positionsnummer (OZ), Sortierung, Kurztext, Langtext, Menge, Mengenformel, Einheit, Einheitspreis (Kostenansatz), Gesamtpreis (Formel), Positionstyp, LV (Formel) |
