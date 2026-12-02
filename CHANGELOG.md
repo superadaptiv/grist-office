@@ -1,5 +1,26 @@
 # Änderungen
 
+## 1.5.1 – 02.12.2026
+
+- **Fußleisten überall wie im Logbuch und dezenter:** AVA-Liste und alle vier LV-Schritte haben jetzt Felder mit kleiner Beschriftung oben und dem Wert darunter, je 3 Rasterspalten breit. Zahlen 15 statt 22 px, normale Strichstärke. Die Knöpfe sind Felder bis an den Rand. In der AVA-Liste heißen die Felder „Summe netto“ und „Summe brutto“.
+- **Linie zwischen Projektfeld und „01 Logbuch“** in der Leiste liegt jetzt genau auf der Linie der Projektspalte (vorher 1 px tiefer).
+- **Projektliste mit Filter:** In der Zeile „Projekte“ stehen **Laufend** und **Abgeschlossen** zum Umschalten, Laufend ist vorgewählt. Die aufklappbare Gruppe „Abgeschlossen“ in der Liste entfällt. Die Suche findet weiter alle Projekte. Über der Zeile läuft eine schwarze Linie.
+- **Höchstens 6 Projekte** sichtbar, danach scrollt die Liste.
+- Listenzeilen so hoch wie das ⚙-Feld der Leiste, die Linien laufen ohne Versprung durch.
+- **„+ Neues Projekt“ und „Projekt löschen“** stehen nebeneinander in der untersten Zeile, auf Höhe der Fußleiste.
+
+## 1.5.0 – 02.12.2026
+
+- **Neuer Schritt 4 Abrechnen** im LV, offen nach dem Zuschlag. Links die Rechnungen der beauftragten Firma (AR 1, AR 2 …, TSR, SR, ER) mit Status und Prüffrist, darunter Auftrag, geprüft und freigegeben sowie die Vertragswerte.
+- **Rechnung erfassen:** „+ Rechnung“ fragt Art (Abschlag · Teilschluss · Schluss · Einzelrechnung), Rechnungsnummer der Firma, Datum, Eingang, Leistung bis und Summe lt. Firma ab. Die Prüffrist (21 Tage Abschlag, 30 Tage Schluss) wird als Aufgabe „AR n Firma prüfen“ ins Logbuch geschrieben.
+- **Prüftabelle:** je Position Menge der letzten Rechnung, Menge lt. Firma und geprüfte Menge. Über 100 % der Auftragsmenge orange, ab 110 % kräftig. Bei einer Kürzung ein Feld für den Grund. „Wie Firma übernehmen“ setzt alle offenen Mengen. Enter springt zur nächsten Zeile. Der Status wechselt selbst von eingegangen über in Prüfung zu geprüft.
+- **Rechenweg:** Leistung, Nachlass, Netto, MwSt., Brutto, Einbehalt (Ausführung bei Abschlägen, Gewährleistung bei der Schlussrechnung), bisher freigegeben, Zahlbetrag, Skonto mit Datum. Abschlags- und Schlussrechnungen rechnen kumulativ, Einzelrechnungen für sich.
+- **Freigeben** speichert den Betrag, hakt die Aufgabe ab und schreibt eine Notiz ins Logbuch. Zurücknehmen geht, solange keine spätere Rechnung freigegeben ist. Zurückweisen mit Grund.
+- **Prüfvermerk drucken:** eine A4-Seite mit Rechenweg, Kürzungen und Unterschriftsfeldern.
+- **Zuschlag** fragt jetzt Einbehalt Ausführung %, Einbehalt Gewährleistung %, Skonto % und Skonto Tage ab. Der Zuschlag lässt sich nicht mehr zurücknehmen, wenn es Rechnungen gibt.
+- **LV-Liste** zeigt bei beauftragten LVs den Stand der Abrechnung.
+- **Datenmodell:** neue Tabellen **Rechnungen** und **Rechnungsmengen**, bei **Angebote** vier neue Spalten. In einer vorhandenen Datei zeigt die App „Datenmodell ergänzen“, ein Klick legt sie an.
+
 ## 1.4.3 – 02.12.2026
 
 - **Seitenleiste:** Register heißt jetzt **02 AVA** (der Seitentitel bleibt „Ausschreibung & Vergabe“). Projektfeld, „01 Logbuch“ und „02 AVA“ sind je 3 Rasterzeilen hoch und enden auf Linien der Projektspalte. Beim Überfahren mit der Maus und beim gewählten Register wird die Schrift rot, der orange Balken entfällt.

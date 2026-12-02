@@ -66,7 +66,7 @@
       { Name: "Hoch & Tief GmbH", Gewerke: "Rohbau", E_Mail: "buero@hochtief-muster.example" },
       { Name: "Dach Muster GmbH", Gewerke: "Dach", E_Mail: "dach@muster.example" }]);
     const now = Math.floor(Date.UTC(2026, 10, 20) / 1000);
-    table("Angebote", ["LV", "Firma", "Status", "Angefragt_am", "Eingang", "Quelle", "Nachlass_Prozent", "Summe_lt_Bieter", "Bemerkung"], [
+    table("Angebote", ["LV", "Firma", "Status", "Angefragt_am", "Eingang", "Quelle", "Nachlass_Prozent", "Summe_lt_Bieter", "Bemerkung", "Einbehalt_Ausfuehrung_Prozent", "Einbehalt_Gewaehrleistung_Prozent", "Skonto_Prozent", "Skonto_Tage"], [
       { LV: 1, Firma: 1, Status: "abgegeben", Angefragt_am: now, Eingang: now + 86400 * 8, Quelle: "Bieter-Excel", Nachlass_Prozent: 2 },
       { LV: 1, Firma: 2, Status: "abgegeben", Angefragt_am: now, Eingang: now + 86400 * 9, Quelle: "GAEB" },
       { LV: 1, Firma: 3, Status: "abgegeben", Angefragt_am: now, Eingang: now + 86400 * 9, Quelle: "Excel" },
@@ -93,6 +93,32 @@
       { Projekt: 2, Art: "Aufgabe", Titel: "Bauantrag Unterlagen nachreichen", Faellig: T0 + 3 * D, Erledigt: false, Angelegt: at(-3, 9) },
       { Projekt: 2, Art: "Zeit", Titel: "Telefonate Bauamt", Erledigt: true, Datum: T0, Von: "09:30", Bis: "11:00", Dauer: 1.5, Angelegt: at(0, 11) }]);
     table("Angebotspreise", ["Angebot", "Position", "EP", "Enthalten", "GB"], pr);
+    table("Rechnungen", ["LV", "Angebot", "Lfd_Nr", "Art", "Nummer_Firma", "Rechnungsdatum", "Eingang", "Leistung_bis", "Summe_lt_Firma", "Status", "Geprueft_am", "Freigegeben_am", "Freigegeben_Betrag", "Bemerkung"], []);
+    table("Rechnungsmengen", ["Rechnung", "Position", "Menge_Firma", "Menge_geprueft", "Grund", "Betrag"], []);
+
+    // ?demo&abr: LV 02 ist an Bau Beispiel KG vergeben, AR 1 und AR 2 sind freigegeben, AR 3 liegt zur Prüfung vor
+    if (new URLSearchParams(location.search).has("abr")) {
+      const L = store["Leistungsverzeichnisse"].rows, A = store["Angebote"].rows;
+      L[0].Bearbeitungsstand = "Beauftragt";
+      A.forEach(b => { if (b.LV === 1 && b.Status === "abgegeben") b.Status = "Absage"; });
+      Object.assign(A[1], { Status: "Zuschlag", Nachlass_Prozent: 2, Einbehalt_Ausfuehrung_Prozent: 5, Einbehalt_Gewaehrleistung_Prozent: 5, Skonto_Prozent: 2, Skonto_Tage: 14 });
+      const D = 86400, T0 = Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 1000;
+      const R = [
+        { LV: 1, Angebot: 2, Lfd_Nr: 1, Art: "Abschlag", Nummer_Firma: "RE-2026-0281", Rechnungsdatum: T0 - 60 * D, Eingang: T0 - 58 * D, Leistung_bis: T0 - 62 * D, Summe_lt_Firma: 4661.66, Status: "freigegeben", Geprueft_am: T0 - 50 * D, Freigegeben_am: T0 - 50 * D, Freigegeben_Betrag: 5270.01 },
+        { LV: 1, Angebot: 2, Lfd_Nr: 2, Art: "Abschlag", Nummer_Firma: "RE-2026-0350", Rechnungsdatum: T0 - 30 * D, Eingang: T0 - 28 * D, Leistung_bis: T0 - 31 * D, Summe_lt_Firma: 13962.89, Status: "freigegeben", Geprueft_am: T0 - 20 * D, Freigegeben_am: T0 - 20 * D, Freigegeben_Betrag: 10515.04 },
+        { LV: 1, Angebot: 2, Lfd_Nr: 3, Art: "Abschlag", Nummer_Firma: "RE-2026-0412", Rechnungsdatum: T0 - 8 * D, Eingang: T0 - 6 * D, Leistung_bis: T0 - 11 * D, Summe_lt_Firma: 33057.06, Status: "in Prüfung" }];
+      table("Rechnungen", [...store["Rechnungen"].cols], R);
+      // kumulierte Mengen je Rechnung: [Position, lt. Firma, geprüft, Grund]
+      const Q = {
+        1: [[1, 0.5, 0.5], [2, 1, 1], [4, 30, 30], [5, 4, 4]],
+        2: [[1, 0.8, 0.8], [2, 1, 1], [3, 1, 1], [4, 52.7, 52.7], [5, 8.5, 8.5], [7, 31.9, 31.9]],
+        3: [[1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 58.4, 54.2, "Aufmaß: 54,20 m³"], [5, 8.5, 8.5], [6, 0, 0], [7, 31.9, 31.9], [8, 65.875, 65.875], [9, 50, 38.28, "erst halbe Höhe betoniert"], [10, 0, 0], [11, 65.875, 0, "noch nicht eingebaut"]]
+      };
+      const RM = [];
+      for (const [rid, list] of Object.entries(Q)) for (const [p, f, g, gr] of list) RM.push({ Rechnung: Number(rid), Position: p, Menge_Firma: f, Menge_geprueft: g, Grund: gr || "" });
+      table("Rechnungsmengen", [...store["Rechnungsmengen"].cols], RM);
+      store["Logbuch"].rows.push({ id: store["Logbuch"].rows.length + 1, Projekt: 1, Art: "Aufgabe", Titel: "AR 3 Bau Beispiel prüfen", LV: 1, Faellig: R[2].Eingang + 21 * D, Erledigt: false, Notiz: "Rechnung RE-2026-0412 · 33.057,06 € netto lt. Firma", Angelegt: at(-6, 10) });
+    }
   }
 
   // Formelspalten wie in Grist berechnen
@@ -100,6 +126,12 @@
   function formula(t, r, c) {
     if (t === "Positionen" && c === "Gesamtpreis") return Math.round((r.Menge || 0) * (r.Einheitspreis || 0) * 100) / 100;
     if (t === "Positionen" && c === "LV") return byId("Titel", r.Titel)?.Leistungsverzeichnis || 0;
+    if (t === "Rechnungsmengen" && c === "Betrag") {
+      const re = byId("Rechnungen", r.Rechnung), p = byId("Positionen", r.Position);
+      const ep = store["Angebotspreise"].rows.find(x => x.Angebot === re?.Angebot && x.Position === r.Position);
+      const preis = ep?.Enthalten ? 0 : ep && ep.EP != null ? ep.EP : (p?.Einheitspreis || 0);
+      return Math.round((r.Menge_geprueft || 0) * preis * 100) / 100;
+    }
     if (t === "Angebotspreise" && c === "GB") return Math.round((byId("Positionen", r.Position)?.Menge || 0) * (r.EP || 0) * 100) / 100;
     return undefined;
   }

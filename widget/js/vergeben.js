@@ -150,12 +150,12 @@ function spiegelHtml(C) {
 function footVergeben(C) {
   const w = C.winner, best = C.ranked[0];
   if (w) { const r = C.res.get(w.id);
-    return `<span class="muted">Zuschlag an</span><b>${esc(firmName(w))}</b><span class="sum">${fmtMoney(r.netto)} €</span><span class="muted small">netto</span><span class="grow"></span>
-      <button class="btn" data-act="undoAward">Zuschlag zurücknehmen</button><button class="btn p big" data-act="printSpiegel">Vergabevorschlag drucken</button>`; }
-  if (!best) return `<span class="muted">Noch kein Angebot eingelesen.</span><span class="grow"></span><button class="btn" data-act="step" data-step="2">← Zurück zu Ausschreiben</button>`;
-  return `<span class="muted">Vorschlag:</span><b>${esc(firmName(best.b))} · ${fmtMoney(best.netto)} €</b>
-    <span class="muted small">${best.kaDev != null ? `${fmtPct(best.kaDev)} zum Kostenansatz` : ""}${best.missing.length ? ` · <span style="color:var(--w)">${best.missing.length === 1 ? "1 Preis fehlt" : best.missing.length + " Preise fehlen"}</span>` : ""}</span><span class="grow"></span>
-    <button class="btn" data-act="printSpiegel">Preisspiegel drucken</button><button class="btn p big" data-act="award" data-id="${best.b.id}">Zuschlag erteilen →</button>`;
+    return `${ftext(`<div class="lab">Zuschlag an</div><div class="v">${esc(firmName(w))}</div>`)}${fcell("Auftrag netto", `${fmtMoney(r.netto)} €`)}<span></span>
+      <button data-act="undoAward">Zuschlag zurücknehmen</button><button class="p" data-act="printSpiegel">Vergabevorschlag drucken</button>`; }
+  if (!best) return `${ftext(`<span class="muted">Noch kein Angebot eingelesen.</span>`)}<span></span><button data-act="step" data-step="2">← Zurück zu Ausschreiben</button>`;
+  return `${ftext(`<div class="lab">Vorschlag</div><div class="v">${esc(firmName(best.b))}</div>`)}${fcell("Angebot netto", `${fmtMoney(best.netto)} €`)}
+    ${best.kaDev != null || best.missing.length ? fcell("Kostenansatz", `${best.kaDev != null ? fmtPct(best.kaDev) : "–"}${best.missing.length ? ` · <span style="color:var(--w)">${best.missing.length === 1 ? "1 Preis fehlt" : best.missing.length + " Preise fehlen"}</span>` : ""}`) : ""}<span></span>
+    <button data-act="printSpiegel">Preisspiegel drucken</button><button class="p" data-act="award" data-id="${best.b.id}">Zuschlag erteilen →</button>`;
 }
 
 function afterVergeben() {
@@ -346,15 +346,27 @@ function drawPreview(st) {
 ACT.award = async el => {
   const b = byId(db.angebote, Number(el.dataset.id)), C = computeLv(), r = C.res.get(b.id);
   const warn = r.missing.length ? `\n\nAchtung: In diesem Angebot ${r.missing.length === 1 ? "fehlt 1 Preis" : `fehlen ${r.missing.length} Preise`}.` : "";
-  if (!await confirmBox(`Zuschlag an ${firmName(b)} über ${fmtMoney(r.netto)} € netto erteilen?\n\nDie anderen Angebote bekommen den Status „Absage“, das LV den Stand „Beauftragt“.${warn}`, "Zuschlag erteilen")) return;
-  const acts = [["UpdateRecord", T.angebote, b.id, { Status: "Zuschlag" }], ["UpdateRecord", T.lvs, ui.lvId, { Bearbeitungsstand: "Beauftragt" }]];
+  // Vertragswerte für die Abrechnung: kein fester Standard, je Auftrag abgefragt (leer = 0 %)
+  const VW = [["Einbehalt_Ausfuehrung_Prozent", "Einbehalt Ausführung %", "auf Abschläge"], ["Einbehalt_Gewaehrleistung_Prozent", "Einbehalt Gewährleistung %", "auf die Schlussrechnung"],
+    ["Skonto_Prozent", "Skonto %", ""], ["Skonto_Tage", "Skonto Tage", "ab Eingang der Rechnung"]];
+  const vals = await new Promise(res => {
+    dialog(`<h2>Zuschlag erteilen</h2><p class="dlg-text">Zuschlag an <b>${esc(firmName(b))}</b> über <b>${fmtMoney(r.netto)} € netto</b>?<br>Die anderen Angebote bekommen den Status „Absage“, das LV den Stand „Beauftragt“.${esc(warn).replace(/\n/g, "<br>")}</p>
+      <div class="lab" style="margin-top:14px">Vertragswerte für die Abrechnung</div>
+      <div class="grid2">${VW.map(([k, lab, hint]) => `<label class="fld"><span>${lab}${hint ? ` <small class="muted">${hint}</small>` : ""}</span><input name="${k}" value="${esc(fmtIn(b[k], 2))}" inputmode="decimal" placeholder="0"></label>`).join("")}</div>
+      <div class="dlg-btns"><button value="cancel" class="btn">Abbrechen</button><button value="ok" class="btn p">Zuschlag erteilen</button></div>`,
+      { onSubmit: fd => res(Object.fromEntries(VW.map(([k]) => [k, String(fd.get(k) || "").trim() ? parseDe(fd.get(k)) : null]))) });
+    $("dlg").addEventListener("close", () => res(null), { once: true });
+  });
+  if (!vals) return;
+  const acts = [["UpdateRecord", T.angebote, b.id, { Status: "Zuschlag", ...vals }], ["UpdateRecord", T.lvs, ui.lvId, { Bearbeitungsstand: "Beauftragt" }]];
   for (const o of C.active) if (o.id !== b.id) acts.push(["UpdateRecord", T.angebote, o.id, { Status: "Absage" }]);
   acts.push(logAction(lv(), `Zuschlag ${lvShort(lv())} an ${firmName(b)}`, `${fmtMoney(r.netto)} € netto`));
   await apply(acts);
   renderAll();
-  toast("Zuschlag erteilt. Der Vergabevorschlag lässt sich jetzt drucken.", 5000);
+  toast("Zuschlag erteilt. Der Vergabevorschlag lässt sich jetzt drucken, Rechnungen kommen in Schritt 4.", 5000);
 };
 ACT.undoAward = async () => {
+  if (lvRechs().length) { toast("Zum Zuschlag gibt es schon Rechnungen. Erst die Rechnungen in Schritt 4 löschen.", 5000); return; }
   if (!await confirmBox("Zuschlag zurücknehmen? Alle Angebote gelten dann wieder als abgegeben.", "Zurücknehmen")) return;
   const acts = [["UpdateRecord", T.lvs, ui.lvId, { Bearbeitungsstand: "Ausschreibung" }]];
   for (const b of lvBids()) if (["Zuschlag", "Absage"].includes(b.Status)) acts.push(["UpdateRecord", T.angebote, b.id, { Status: "abgegeben" }]);

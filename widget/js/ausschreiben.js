@@ -57,13 +57,13 @@ SCREENS.ausschreiben = () => {
 };
 
 function footAusschreiben(l, bids, started) {
-  const n = picked.size;
-  if (!started) return `<span class="muted">${n} ${n === 1 ? "Firma" : "Firmen"} gewählt${l.Angebotsfrist ? " · Frist " + esc(l.Angebotsfrist) : ""}</span><span class="grow"></span>
-    <button class="btn" data-act="step" data-step="1">← Zurück zu Schreiben</button>
-    <button class="btn p big" data-act="startTender" ${n ? "" : "disabled"}>Ausschreibung starten${n ? ` (${n} ${n === 1 ? "Firma" : "Firmen"})` : ""}</button>`;
-  return `<span class="muted">An ${bids.length} Firmen angefragt${l.Angebotsfrist ? " · Frist " + esc(l.Angebotsfrist) : ""}</span><span class="grow"></span>
-    ${n ? `<button class="btn" data-act="startTender">${n} ${n === 1 ? "Firma" : "Firmen"} nachträglich anfragen</button>` : ""}
-    <button class="btn p big" data-act="step" data-step="3">Weiter zu Vergeben →</button>`;
+  const n = picked.size, frist = l.Angebotsfrist ? fcell("Angebotsfrist", esc(l.Angebotsfrist)) : "";
+  if (!started) return `${fcell("Gewählt", `${n} ${n === 1 ? "Firma" : "Firmen"}`)}${frist}<span></span>
+    <button data-act="step" data-step="1">← Zurück zu Schreiben</button>
+    <button class="p" data-act="startTender" ${n ? "" : "disabled"}>Ausschreibung starten${n ? ` (${n} ${n === 1 ? "Firma" : "Firmen"})` : ""}</button>`;
+  return `${fcell("Angefragt", `${bids.length} ${bids.length === 1 ? "Firma" : "Firmen"}`)}${frist}<span></span>
+    ${n ? `<button data-act="startTender">${n} ${n === 1 ? "Firma" : "Firmen"} nachträglich anfragen</button>` : ""}
+    <button class="p" data-act="step" data-step="3">Weiter zu Vergeben →</button>`;
 }
 
 ACT.startTender = async () => {

@@ -318,8 +318,8 @@ SCREENS.start = () => {
           <span class="d">${h ? fmtH(h) : "–"}</span><span class="d">${n ? fmtMoney(n) : "–"}</span>
           <button class="more" data-act="lvMenu" data-id="${l.id}" title="Mehr">⋯</button></div>`;
       }).join("") || `<div class="none">Dieses Projekt hat noch kein LV.<br><button class="btn p" data-act="newLv" data-project="${p.id}">+ Erstes LV anlegen</button></div>`}`,
-    foot: `<div><div class="lab">Summe aller LVs netto</div><div class="v">${fmtMoney(sum)} €</div></div>
-      <div><div class="lab">brutto</div><div class="v">${fmtMoney(sum * (1 + mwstRate()))} €</div></div><span></span>`
+    foot: `<div class="eq"><div class="lab">Summe netto</div><div class="v">${fmtMoney(sum)} €</div></div>
+      <div class="eq"><div class="lab">Summe brutto</div><div class="v">${fmtMoney(sum * (1 + mwstRate()))} €</div></div><span></span>`
   };
 };
 
@@ -352,13 +352,17 @@ function projCol(p) {
     </form>
 ` : ""}
     <div class="grow"></div>
-    <div class="pch sub"><b>Projekte</b></div>
+    <div class="pch sub pcfl"><b>Projekte</b>${PROJ_STATUS.map(st => `<button class="pcft ${pcFilt() === st ? "on" : ""}" data-act="pcFilt" data-st="${st}">${st}</button>`).join("")}</div>
     ${others.length > 6 ? `<input type="search" id="pcSearch" class="pcq" placeholder="Projekt suchen …" autocomplete="off">` : ""}
-    <div id="pcList">${group("laufend")}${group("abgeschlossen")}</div>
-    <button class="pco add" data-act="newProject">+ Neues Projekt</button>
-    ${p ? `<button class="pcdel" data-act="delProject" ${nLv || nLog ? `disabled title="Geht nur ohne LVs und Logbuch-Einträge."` : ""}>Projekt löschen</button>` : ""}`;
+    <div id="pcList">${others.map(x => item(x).replace('class="pco"', `class="pco" data-st="${projStatus(x)}" ${projStatus(x) === pcFilt() ? "" : "hidden"}`)).join("")}
+      <div class="pcnone" ${others.some(x => projStatus(x) === pcFilt()) ? "hidden" : ""}>${pcFilt() === "laufend" ? "Keine weiteren laufenden Projekte." : "Keine abgeschlossenen Projekte."}</div></div>
+    <div class="pcact"><button class="pco add" data-act="newProject">+ Neues Projekt</button>
+    ${p ? `<button class="pcdel" data-act="delProject" ${nLv || nLog ? `disabled title="Geht nur ohne LVs und Logbuch-Einträge."` : ""}>Projekt löschen</button>` : ""}</div>`;
 }
 ACT.pswToggle = () => { ui.psw = !ui.psw; renderAll(); };
+// Filter der Projektliste unten: laufend (Standard) oder abgeschlossen
+const pcFilt = () => ui.pcFilt || "laufend";
+ACT.pcFilt = el => { ui.pcFilt = el.dataset.st; renderAll(); };
 ACT.pcGroup = el => { ui.pcOpen[el.dataset.st] = !ui.pcOpen[el.dataset.st]; renderAll(); };
 document.addEventListener("change", async e => {
   const f = e.target.closest?.("#pform"); const p = project(); if (!f || !p) return;
@@ -373,9 +377,10 @@ document.addEventListener("change", async e => {
 document.addEventListener("input", e => {
   if (e.target.id !== "pcSearch") return;
   const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll("#pcList .pco").forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); });
-  document.querySelectorAll("#pcList .pcgl").forEach(g => { g.hidden = q ? false : !ui.pcOpen[g.previousElementSibling.dataset.st]; });
-  document.querySelectorAll("#pcList .pcg").forEach(g => { g.hidden = !!q; });
+  // die Suche findet laufende und abgeschlossene Projekte
+  let n = 0;
+  document.querySelectorAll("#pcList .pco").forEach(b => { b.hidden = q ? !b.dataset.q.includes(q) : b.dataset.st !== pcFilt(); if (!b.hidden) n++; });
+  const none = document.querySelector("#pcList .pcnone"); if (none) { none.hidden = !!n; if (q) none.textContent = "Kein Projekt gefunden."; }
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.id === "pcSearch") { e.preventDefault(); document.querySelector("#pcList .pco:not([hidden])")?.click(); }

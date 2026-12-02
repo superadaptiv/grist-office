@@ -7,14 +7,14 @@
 function currentScreen() {
   if (schema.missingTables.length === SCHEMA.length) return "setup";
   if (schema.missingTables.length || schema.missingCols.length) return "repair";
-  if (ui.screen === "lv" && lv()) return ["", "schreiben", "ausschreiben", "vergeben"][ui.step] || "schreiben";
+  if (ui.screen === "lv" && lv()) return ["", "schreiben", "ausschreiben", "vergeben", "abrechnen"][ui.step] || "schreiben";
   if (!project()) return "noproject";
   return ["log", "start"].includes(ui.screen) ? ui.screen : "log";
 }
 
 function renderAll() {
   const s = currentScreen();
-  const inLv = ["schreiben", "ausschreiben", "vergeben"].includes(s), setup = s === "setup" || s === "repair";
+  const inLv = ["schreiben", "ausschreiben", "vergeben", "abrechnen"].includes(s), setup = s === "setup" || s === "repair";
   document.body.dataset.screen = s;
   document.body.dataset.mode = setup ? "setup" : inLv ? "lv" : "page";
   $("top").hidden = !inLv;
@@ -22,9 +22,12 @@ function renderAll() {
   $("rail").hidden = setup;
   if (!setup) renderRail(inLv); else { $("pcol")?.remove(); document.body.classList.remove("pcol-open"); }
   if (inLv) {
-    const st = stand(lv()), done = { 1: st !== "Entwurf", 2: st !== "Entwurf" && lvBids().some(b => b.Status !== "angefragt"), 3: st === "Beauftragt" };
+    const st = stand(lv()), done = { 1: st !== "Entwurf", 2: st !== "Entwurf" && lvBids().some(b => b.Status !== "angefragt"), 3: st === "Beauftragt",
+      4: lvRechs().some(r => rechArt(r) === "Schluss" && rechStatus(r) === "freigegeben") };
     $("steps").querySelectorAll("button").forEach(b => {
       const n = Number(b.dataset.step);
+      b.disabled = n === 4 && st !== "Beauftragt" && ui.step !== 4;
+      b.title = b.disabled ? "Abrechnen geht nach dem Zuschlag." : "";
       b.className = (n === ui.step ? "on " : "") + (done[n] && n !== ui.step ? "done" : "");
       b.querySelector("b").textContent = done[n] && n !== ui.step ? "✓" : n;
     });
@@ -34,7 +37,7 @@ function renderAll() {
   if (r.title !== undefined) r = pageHtml(r);
   $("main").className = "main " + s + (inLv || setup ? "" : " pg");
   $("main").innerHTML = r.main;
-  $("foot").className = "foot" + (inLv || setup ? "" : " cells");
+  $("foot").className = "foot" + (setup ? "" : " cells");
   $("foot").hidden = !r.foot;
   $("foot").innerHTML = r.foot || "";
   r.after?.();
@@ -53,6 +56,7 @@ function openLv(id, step = null) {
   rememberProject(refId(l?.Projekt));
   ui.step = step || (stand(l) === "Entwurf" ? 1 : 3);
   if (step == null && stand(l) === "Ausschreibung" && !lvBids().length) ui.step = 2;
+  if (step == null && stand(l) === "Beauftragt" && lvRechs(id).length) ui.step = 4;
   saveUi(); renderAll();
   $("main").scrollTop = 0;
 }

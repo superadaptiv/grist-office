@@ -5,7 +5,7 @@ Links steht immer eine schmale Leiste mit dem Projekt (Nummer-ID, z. B. „2601-
 
 | 01 Logbuch | 02 AVA |
 |---|---|
-| Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in drei Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben**. |
+| Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in vier Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben · 4 Abrechnen**. |
 
 Ein Klick auf die Projektnummer öffnet die **Projektspalte**: Nummer, ID, Name, Bauherr, Anschrift bearbeiten und das Projekt wechseln.
 
@@ -20,7 +20,7 @@ Ein Klick auf die Projektnummer öffnet die **Projektspalte**: Nummer, ID, Name,
 | Ordner / Datei | Inhalt |
 |---|---|
 | `widget/` | die App (eine Seite, keine Installation, keine Bibliotheken außer Paged.js für den Druck) |
-| `widget/js/` | `kern` (Datenmodell, Grist) · `rechnen` (Formeln, Variablen) · `ausgabe` (Druck, Excel, Einlesen) · `start` (neues LV, Projektwahl) · `schreiben` · `ausschreiben` · `vergeben` · `einstellungen` · `buero` (Seitenleiste, Logbuch, LV-Liste, Projektspalte, Stundenliste) · `app` (Rahmen) |
+| `widget/js/` | `kern` (Datenmodell, Grist) · `rechnen` (Formeln, Variablen) · `ausgabe` (Druck, Excel, Einlesen) · `start` (neues LV, Projektwahl) · `schreiben` · `ausschreiben` · `vergeben` · `abrechnen` (Rechnungen prüfen, Prüfvermerk) · `einstellungen` · `buero` (Seitenleiste, Logbuch, LV-Liste, Projektspalte, Stundenliste) · `app` (Rahmen) |
 | `dev/mock-grist.js` | Grist-Nachbildung für die Vorschau ohne Grist |
 | `docs/` | Anleitung, Datenmodell, Bilder |
 | `CHANGELOG.md` | was sich in welcher Version geändert hat |

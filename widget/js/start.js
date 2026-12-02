@@ -5,11 +5,15 @@
 "use strict";
 
 
-// Fortschritt eines LV über die drei Schritte
+// Fortschritt eines LV über die Schritte (ab Zuschlag mit Stand der Abrechnung)
 function lvProgress(l) {
   const st = stand(l), bids = lvBids(l.id), got = bids.filter(b => b.Status !== "angefragt");
   if (st === "Beauftragt") {
-    const w = bids.find(b => b.Status === "Zuschlag");
+    const w = bids.find(b => b.Status === "Zuschlag"), rs = lvRechs(l.id).filter(r => rechStatus(r) !== "zurückgewiesen");
+    if (rs.length) {
+      const last = rs[rs.length - 1], S = lvAbrechnung(l.id);
+      return { bars: ["d", "d", "d"], text: `Abrechnen · ${rechLabel(last)} ${rechStatus(last)}${S.frei ? ` · ${fmtMoney(S.frei)} € freigegeben` : ""}` };
+    }
     return { bars: ["d", "d", "d"], text: w ? `vergeben an ${firmName(w)}` : "vergeben" };
   }
   if (st === "Ausschreibung") {

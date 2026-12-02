@@ -1,11 +1,11 @@
 // ======================================================
 // LV-APP · Kern: Datenmodell, Grist-Zugriff, Zustand, Hilfen
 // Klassische Skripte mit gemeinsamen Globals. Ladereihenfolge:
-// kern → rechnen → ausgabe → start → schreiben → ausschreiben → vergeben → einstellungen → buero → app
+// kern → rechnen → ausgabe → start → schreiben → ausschreiben → vergeben → abrechnen → einstellungen → buero → app
 // ======================================================
 "use strict";
 
-const VERSION = "1.4.3";
+const VERSION = "1.5.1";
 
 // ------------------------------------------------------
 // DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)
@@ -13,7 +13,7 @@ const VERSION = "1.4.3";
 const T = {
   projekte: "Projekte", lvs: "Leistungsverzeichnisse", titel: "Titel", pos: "Positionen",
   vars: "Variablen", firmen: "Firmen", angebote: "Angebote", preise: "Angebotspreise",
-  log: "Logbuch"
+  log: "Logbuch", rech: "Rechnungen", rmengen: "Rechnungsmengen"
 };
 const ch = list => JSON.stringify({ choices: list });
 const EUR = JSON.stringify({ decimals: 2, maxDecimals: 2, numMode: "currency", currency: "EUR" });
@@ -21,6 +21,8 @@ const STAND = ["Entwurf", "Ausschreibung", "Beauftragt"];
 const POSTYP = ["Normal", "Eventualposition", "Bedarfsposition", "Alternativposition"];
 const PROJ_STATUS = ["laufend", "abgeschlossen"];
 const BID_STATUS = ["angefragt", "abgegeben", "Zuschlag", "Absage", "ausgeschlossen"];
+const RECH_ART = ["Abschlag", "Teilschluss", "Schluss", "Einzelrechnung"];
+const RECH_STATUS = ["eingegangen", "in Prüfung", "geprüft", "freigegeben", "zurückgewiesen"];
 const EINHEITEN = ["psch", "Stk", "m", "m2", "m3", "lfm", "kg", "t", "h", "Wo"];
 
 const SCHEMA = [
@@ -71,7 +73,12 @@ const SCHEMA = [
     { id: "Eingang", type: "Date" }, { id: "Quelle", type: "Text" },
     { id: "Nachlass_Prozent", type: "Numeric", label: "Nachlass %" },
     { id: "Summe_lt_Bieter", type: "Numeric", label: "Summe lt. Bieter", widgetOptions: EUR },
-    { id: "Bemerkung", type: "Text" }
+    { id: "Bemerkung", type: "Text" },
+    // Vertragswerte des Auftrags (seit 1.5, beim Zuschlag abgefragt)
+    { id: "Einbehalt_Ausfuehrung_Prozent", type: "Numeric", label: "Einbehalt Ausführung %" },
+    { id: "Einbehalt_Gewaehrleistung_Prozent", type: "Numeric", label: "Einbehalt Gewährleistung %" },
+    { id: "Skonto_Prozent", type: "Numeric", label: "Skonto %" },
+    { id: "Skonto_Tage", type: "Numeric", label: "Skonto Tage" }
   ]},
   { table: T.preise, cols: [
     { id: "Angebot", type: "Ref:Angebote", show: "id" }, { id: "Position", type: "Ref:Positionen", show: "Positionsnummer" },
@@ -92,25 +99,52 @@ const SCHEMA = [
     { id: "Dauer", type: "Numeric", label: "Dauer (h)", widgetOptions: JSON.stringify({ decimals: 2, maxDecimals: 2 }) },
     { id: "Timer_Start", type: "DateTime:Europe/Berlin", label: "Timer seit" },
     { id: "Angelegt", type: "DateTime:Europe/Berlin" }
+  ]},
+  // Abrechnung (seit 1.5): eine Zeile je Rechnung, Mengen je Position und Rechnung (kumuliert bzw. bei Einzelrechnung nur neu)
+  { table: T.rech, cols: [
+    { id: "LV", type: "Ref:Leistungsverzeichnisse", show: "LV_Bezeichnung" },
+    { id: "Angebot", type: "Ref:Angebote", show: "id" },
+    { id: "Lfd_Nr", type: "Numeric", label: "Lfd. Nr." },
+    { id: "Art", type: "Choice", widgetOptions: ch(RECH_ART) },
+    { id: "Nummer_Firma", type: "Text", label: "Rechnungsnummer Firma" },
+    { id: "Rechnungsdatum", type: "Date", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
+    { id: "Eingang", type: "Date", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
+    { id: "Leistung_bis", type: "Date", label: "Leistung bis", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
+    { id: "Summe_lt_Firma", type: "Numeric", label: "Summe lt. Firma netto", widgetOptions: EUR },
+    { id: "Status", type: "Choice", widgetOptions: ch(RECH_STATUS) },
+    { id: "Geprueft_am", type: "Date", label: "Geprüft am", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
+    { id: "Freigegeben_am", type: "Date", label: "Freigegeben am", widgetOptions: JSON.stringify({ dateFormat: "DD.MM.YYYY" }) },
+    { id: "Freigegeben_Betrag", type: "Numeric", label: "Freigegeben €", widgetOptions: EUR },
+    { id: "Bemerkung", type: "Text" }
+  ]},
+  { table: T.rmengen, cols: [
+    { id: "Rechnung", type: "Ref:Rechnungen", show: "id" },
+    { id: "Position", type: "Ref:Positionen", show: "Positionsnummer" },
+    { id: "Menge_Firma", type: "Numeric", label: "Menge lt. Firma", widgetOptions: JSON.stringify({ decimals: 3, maxDecimals: 3 }) },
+    { id: "Menge_geprueft", type: "Numeric", label: "Menge geprüft", widgetOptions: JSON.stringify({ decimals: 3, maxDecimals: 3 }) },
+    { id: "Grund", type: "Text" },
+    { id: "Betrag", type: "Numeric", isFormula: true, widgetOptions: EUR,
+      formula: "ep = Angebotspreise.lookupOne(Angebot=$Rechnung.Angebot, Position=$Position)\nif ep and ep.Enthalten:\n  return 0\npreis = ep.EP if ep and ep.EP is not None else ($Position.Einheitspreis or 0)\nreturn ROUND(($Menge_geprueft or 0) * preis, 2)" }
   ]}
 ];
 const DB_KEY = { [T.projekte]: "projekte", [T.lvs]: "lvs", [T.titel]: "titel", [T.pos]: "pos",
-  [T.vars]: "vars", [T.firmen]: "firmen", [T.angebote]: "angebote", [T.preise]: "preise", [T.log]: "log" };
+  [T.vars]: "vars", [T.firmen]: "firmen", [T.angebote]: "angebote", [T.preise]: "preise", [T.log]: "log",
+  [T.rech]: "rech", [T.rmengen]: "rmengen" };
 
 const DEFAULT_SETTINGS = { buero: "", anschrift: "", kontakt: "", mwst: 19, step: 10, logo: "", ansicht: "preise" };
 
 const ACT = {};       // Klick-Aktionen: <button data-act="name">
-const SCREENS = {};   // Darstellung je Bildschirm (log, start, projekt, schreiben, ausschreiben, vergeben …)
+const SCREENS = {};   // Darstellung je Bildschirm (log, start, schreiben, ausschreiben, vergeben, abrechnen …)
 
 // ------------------------------------------------------
 // ZUSTAND
 // ------------------------------------------------------
-const db = { projekte: [], lvs: [], titel: [], pos: [], vars: [], firmen: [], angebote: [], preise: [], log: [] };
+const db = { projekte: [], lvs: [], titel: [], pos: [], vars: [], firmen: [], angebote: [], preise: [], log: [], rech: [], rmengen: [] };
 let schema = { missingTables: [], missingCols: [] };
 let settings = { ...DEFAULT_SETTINGS };
 const ui = {
   screen: localStorage.getItem("lv1.screen") || "log",     // log (01 Logbuch) | start (02 AVA: Ausschreibung, Vergabe, Abrechnung) | lv (im LV)
-  step: Number(localStorage.getItem("lv1.step")) || 1,      // 1 Schreiben · 2 Ausschreiben · 3 Vergeben
+  step: Number(localStorage.getItem("lv1.step")) || 1,      // 1 Schreiben · 2 Ausschreiben · 3 Vergeben · 4 Abrechnen
   lvId: Number(localStorage.getItem("lv1.lv")) || null,
   projId: Number(localStorage.getItem("lv1.proj")) || null,   // gewähltes Projekt
   recent: (localStorage.getItem("lv1.recent") || "").split(",").map(Number).filter(Boolean),  // zuletzt benutzte Projekte
@@ -119,7 +153,8 @@ const ui = {
   ask: null,         // Logbuch: Aufgabe, die gerade abgehakt wird (Abfrage der Zeit)
   pcol: false,       // Projektspalte neben der Seitenleiste offen
   psw: false,        // Projektspalte: Umschalter oben offen
-  pcOpen: {}         // Projektspalte: aufgeklappte Gruppe „Abgeschlossen“
+  pcOpen: {},        // Projektspalte: aufgeklappte Gruppe „Abgeschlossen“ im Umschalter
+  pcFilt: "laufend"  // Projektspalte: Filter der Liste unten
 };
 if (ui.screen === "projekt") { ui.screen = "log"; ui.pcol = true; }   // früheres Register 03
 function saveUi() {
@@ -384,3 +419,7 @@ function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 const fileSafe = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "_").replace(/_+/g, "_");
+
+// Fußleisten-Felder (wie im Logbuch): Beschriftung oben, Wert darunter
+const fcell = (lab, val, cls = "") => `<div class="eq ${cls}"><div class="lab">${lab}</div><div class="v">${val}</div></div>`;
+const ftext = (html, cls = "") => `<div class="tx ${cls}">${html}</div>`;

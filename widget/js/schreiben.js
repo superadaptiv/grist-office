@@ -134,10 +134,10 @@ function footSchreiben(l) {
   const noQ = ps.filter(p => !num(p.Menge)).length, noT = ps.filter(p => !String(p.Kurztext || "").trim()).length, noP = ps.filter(p => !num(p.Einheitspreis)).length;
   const hints = [noQ ? `<span class="warn">${noQ} ohne Menge</span>` : `<span class="ok">✓ Alle Mengen da</span>`,
     noT ? `<span class="warn">${noT} ohne Kurztext</span>` : "", noP ? `<span class="muted">${noP} ohne Kostenansatz</span>` : ""].filter(Boolean).join(" · ");
-  return `<span class="muted">LV netto</span><span class="sum" data-total="foot">${fmtMoney(net)} €</span><span class="muted small" data-total="footb">brutto ${fmtMoney(net * (1 + mwstRate()))} €</span>
-    <span class="hint" id="footHint">${hints}</span><span class="grow"></span>
-    <button class="btn" data-act="printLv">Drucken</button><button class="btn" data-act="excelLv">Excel</button>
-    <button class="btn p big" data-act="step" data-step="2">${isLocked(l) ? "Weiter zu Ausschreiben →" : "Fertig – weiter zu Ausschreiben →"}</button>`;
+  return `${fcell("LV netto", `<span data-total="foot">${fmtMoney(net)} €</span>`)}${fcell("brutto", `<span data-total="footb">${fmtMoney(net * (1 + mwstRate()))} €</span>`)}
+    ${ftext(`<span class="hint" id="footHint">${hints}</span>`)}<span></span>
+    <button data-act="printLv">Drucken</button><button data-act="excelLv">Excel</button>
+    <button class="p" data-act="step" data-step="2">${isLocked(l) ? "Weiter zu Ausschreiben →" : "Fertig – weiter zu Ausschreiben →"}</button>`;
 }
 
 // ------------------------------------------------------
@@ -206,7 +206,7 @@ function updateTotals() {
   if (!bieter) document.querySelectorAll("[data-sum]").forEach(el => { el.textContent = fmtMoney(nodeTotal(Number(el.dataset.sum))); });
   const net = lvTotal(l.id), set = (k, v) => document.querySelectorAll(`[data-total="${k}"]`).forEach(el => { el.textContent = v; });
   if (!bieter) { set("net", fmtMoney(net)); set("mwst", fmtMoney(net * mwstRate())); set("brutto", fmtMoney(net * (1 + mwstRate()))); }
-  set("foot", fmtMoney(net) + " €"); set("footb", `brutto ${fmtMoney(net * (1 + mwstRate()))} €`);
+  set("foot", fmtMoney(net) + " €"); set("footb", `${fmtMoney(net * (1 + mwstRate()))} €`);
 }
 function updateNames() {
   for (const t of walk(null, ui.lvId)) {

@@ -29,7 +29,7 @@ Tipp: Die Seite mit dem Widget in Grist so breit wie möglich machen (die andere
 
 Links steht eine schmale Leiste: oben senkrecht das gewählte Projekt als **Nummer-ID** (z. B. „2601-ABC“), darunter die Register **01 Logbuch** und **02 AVA**, unten ⚙ Einstellungen und die laufende Zeit (■ stoppt sie).
 
-**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Oben neben „Projekt“ öffnet **„wechseln ▾“** eine Liste der laufenden Projekte, „Abgeschlossen“ lässt sich darin aufklappen. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter das Auswahlfeld **Status** (laufend · abgeschlossen), unten bündig die Liste **Projekte** mit den anderen Projekten, nach Projektnummer sortiert. Laufende stehen offen, „Abgeschlossen“ ist eine eingeklappte Gruppe, ein Klick klappt sie auf, die Suche findet alle. Dann „+ Neues Projekt“ und ganz unten „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
+**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Oben neben „Projekt“ öffnet **„wechseln ▾“** eine Liste der laufenden Projekte, „Abgeschlossen“ lässt sich darin aufklappen. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter das Auswahlfeld **Status** (laufend · abgeschlossen), unten bündig die Liste **Projekte** mit den anderen Projekten, nach Projektnummer sortiert. In der Kopfzeile der Liste schalten **Laufend** (vorgewählt) und **Abgeschlossen** um. Es sind höchstens 6 Projekte zu sehen, danach scrollt die Liste. Ab 7 Projekten gibt es ein Suchfeld, es findet alle. Ganz unten nebeneinander „+ Neues Projekt“ und „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
 
 ![Projektspalte](bilder/3_Projektspalte.png)
 
@@ -57,15 +57,18 @@ Beim Start einer Ausschreibung und beim Zuschlag schreibt die App selbst eine No
 ![LVs](bilder/2_LVs.png)
 
 Die LVs des Projekts mit Fortschritt, Stunden aus dem Logbuch und Netto-Summe. „+ Neues LV“: Bezeichnung, Gewerk. Leer, als Kopie oder DIN 276. ⋯ bietet Kopieren, Zurück auf Entwurf und Löschen.
-Ein Klick auf ein LV öffnet es. Oben stehen „← LVs“ (zurück zur Liste), die Auswahl der anderen LVs des Projekts und rechts die drei Schritte:
+Ein Klick auf ein LV öffnet es. Oben stehen „← LVs“ (zurück zur Liste), die Auswahl der anderen LVs des Projekts und rechts die vier Schritte:
 
 | Schritt | Was man tut |
 |---|---|
 | **1 Schreiben** | In die Seite klicken und schreiben. Über der gewählten Zeile erscheint die Leiste. Strg/Cmd + Enter = neue Position. Im Mengenfeld `=Grundfläche × 0,8` rechnet mit den Variablen links. |
 | **2 Ausschreiben** | Frist und Vergabeart auf dem Deckblatt eintragen. Rechts Firmen wählen. „LV als PDF“ und „Excel zum Ausfüllen“ erzeugen und verschicken. **Ausschreibung starten** legt die Anfragen an und schreibt die OZ fest. |
 | **3 Vergeben** | Angebotsdateien links hineinziehen. Die App ordnet über die OZ zu. Preise lassen sich in jeder Zelle von Hand ändern. Klick auf einen Bieter zeigt Status, Nachlass und Bemerkung. **Zuschlag erteilen**, dann **Vergabevorschlag drucken**. |
+| **4 Abrechnen** | Erst nach dem Zuschlag. **+ Rechnung** erfassen, dann in der Prüftabelle die Mengen lt. Firma und die geprüften Mengen eintragen (gekürzt = Grund angeben). Rechts unten steht der Rechenweg bis zum Zahlbetrag. **Freigeben**, dann **Prüfvermerk drucken**. Die Prüffrist steht als Aufgabe im Logbuch. |
 
 ![Schreiben](bilder/4_LV_Schreiben.png)
+
+![Abrechnen](bilder/9_LV_Abrechnen.png)
 
 ### Drucken
 
@@ -87,8 +90,10 @@ Drucken öffnet zuerst eine **Druckvorschau** in einem neuen Fenster: alle Seite
 | **Positionen** | Titel → Titel, Positionsnummer (OZ), Sortierung, Kurztext, Langtext, Menge, Mengenformel, Einheit, Einheitspreis (Kostenansatz), Gesamtpreis (Formel), Positionstyp, LV (Formel) |
 | **Variablen** | Projekt → Projekte, Name, Formel, Wert, Einheit, Sortierung |
 | **Firmen** | Name, Gewerke (Text, mit Komma), Ansprechpartner, E_Mail, Telefon, Strasse, PLZ, Ort |
-| **Angebote** | LV → LV, Firma → Firmen, Status (angefragt · abgegeben · Zuschlag · Absage · ausgeschlossen), Angefragt_am, Eingang, Quelle, Nachlass_Prozent, Summe_lt_Bieter, Bemerkung |
+| **Angebote** | LV → LV, Firma → Firmen, Status (angefragt · abgegeben · Zuschlag · Absage · ausgeschlossen), Angefragt_am, Eingang, Quelle, Nachlass_Prozent, Summe_lt_Bieter, Bemerkung, Einbehalt_Ausfuehrung_Prozent, Einbehalt_Gewaehrleistung_Prozent, Skonto_Prozent, Skonto_Tage |
 | **Angebotspreise** | Angebot → Angebote, Position → Positionen, EP, Enthalten, GB (Formel) |
+| **Rechnungen** | LV → LV, Angebot → Angebote, Lfd_Nr, Art (Abschlag · Teilschluss · Schluss · Einzelrechnung), Nummer_Firma, Rechnungsdatum, Eingang, Leistung_bis, Summe_lt_Firma, Status (eingegangen · in Prüfung · geprüft · freigegeben · zurückgewiesen), Geprueft_am, Freigegeben_am, Freigegeben_Betrag, Bemerkung |
+| **Rechnungsmengen** | Rechnung → Rechnungen, Position → Positionen, Menge_Firma, Menge_geprueft, Grund, Betrag (Formel) |
 | **Logbuch** | Projekt → Projekte, Art (Aufgabe · Notiz · Zeit), Titel, Notiz, LV → Leistungsverzeichnisse, Faellig, Erledigt, Datum, Von, Bis, Dauer (Stunden), Timer_Start, Angelegt |
 
 Eine erledigte Aufgabe mit Dauer **ist** der Zeiteintrag. Es gibt keine zweite Zeile dafür.
@@ -101,5 +106,6 @@ Die Tabellen- und Spaltennamen sind dieselben wie im alten LV-Editor. Daten lass
 - Handy: Logbuch geht, LVs schreiben ist für große Bildschirme gedacht
 - GAEB X83 an die Bieter ausgeben
 - Nebenangebote
-- Aufmaß und Abrechnung
+- Nachträge, Stundenlohnzettel, Aufmaß einlesen (Excel, GAEB X31)
+- Kostenübersicht über alle LVs
 - Positionen aus einer Bibliothek übernehmen

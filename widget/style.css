@@ -626,3 +626,101 @@ table.ps th.win .rkc { background: var(--a); border-color: var(--a); color: #fff
 .pcol .pswd { position: absolute; top: var(--row); left: 0; right: 0; background: #fff; border-top: 1px solid var(--k); border-bottom: 1px solid var(--k); z-index: 5; max-height: calc(100% - var(--row) * 2); overflow: auto; }
 .pcol .pswd .pco:last-child, .pcol .pswd .pcgl:last-child .pco:last-child { border-bottom: 0; }
 .pcol .pcnone { padding: 14px 22px; font-size: 13px; color: var(--m); border-bottom: 1px solid var(--l); }
+
+/* ---------- 1.5 Schritt 4 Abrechnen ---------- */
+body[data-screen="abrechnen"] .toc { width: 290px; padding: 0; display: flex; flex-direction: column; }
+body[data-screen="abrechnen"] .stage { left: calc(var(--rail) + 290px); background: #fff; padding: 0 22px 60px; }
+.toc .rlist { padding: 0; }
+.bid.rch { border-radius: 0; margin: 0; padding: 12px 18px; border-bottom: 1px solid var(--l); }
+.bid.rch .rk { border-radius: 0; }
+.bid.rch.ok .rk { background: var(--k); color: #fff; }
+.bid.rch .num { font: 12.5px var(--mono); }
+.bid.rch small .w, .rst .w, .pshead .w { color: var(--a); }
+.toc .rnew { color: var(--a); border-bottom: 1px solid var(--l); padding: 12px 18px; text-align: left; width: 100%; font-size: 13.5px; }
+.toc .rnew:hover { background: var(--h); }
+.rsum { padding: 14px 18px; border-bottom: 1px solid var(--k); margin-top: auto; border-top: 1px solid var(--k); }
+.rsum > div { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+.rsum b { font: 400 12.5px var(--mono); }
+.rsum .bar { height: 8px; border: 1px solid var(--k); padding: 0; margin: 4px 0; display: block; }
+.rsum .bar i { display: block; height: 100%; background: repeating-linear-gradient(45deg, var(--k) 0 1px, transparent 1px 4px); }
+.vtr { padding: 12px 18px 16px; }
+.vtr .lab { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--m); margin-bottom: 6px; }
+.vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.vgrid label span { display: block; font-size: 11px; color: var(--m); }
+.vgrid input { width: 100%; border: 0; border-bottom: 1px solid var(--l2); font: 13px var(--mono); padding: 3px 0; outline: none; background: none; }
+.vgrid input:focus { border-bottom-color: var(--k); background: var(--h); }
+.rhead { display: flex; align-items: stretch; border-bottom: 1px solid var(--k); margin: 0 -22px; }
+.rhead .rf { display: block; padding: 10px 16px; border-right: 1px solid var(--l); min-width: 0; }
+.rhead .rf span, .rhead .rst span { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--m); }
+.rhead .rf input, .rhead .rf select { border: 0; outline: none; font: 400 15px var(--font); padding: 3px 0 0; background: none; width: 100%; min-width: 90px; }
+.rhead .rf input[type=date] { width: 130px; }
+.rhead .rf.n input { font-family: var(--mono); font-size: 14px; width: 120px; }
+.rhead .rf:focus-within { background: var(--h); }
+.rhead .rf input:disabled, .rhead .rf select:disabled { color: var(--k); opacity: 1; }
+.rhead .rst { margin-left: auto; padding: 10px 22px; text-align: right; }
+.rhead .rst b { display: block; font-weight: 400; font-size: 13px; padding-top: 4px; }
+.pshead h2 { font: 300 22px var(--font); margin: 0; letter-spacing: -.01em; }
+table.ps.rt th { top: 58px; }
+table.ps.rt td.qc { padding: 2px 4px; width: 92px; }
+table.ps.rt input.q { width: 86px; text-align: right; font: 12.5px var(--mono); border: 1px solid transparent; border-bottom-color: var(--l2); padding: 5px 6px; background: none; outline: none; }
+table.ps.rt td.g input.q { border: 1px solid var(--l2); }
+table.ps.rt input.q:focus { border-color: var(--k); background: #fff; }
+table.ps.rt input.q:disabled { border-color: transparent; color: var(--k); }
+table.ps.rt td.o1 input.q { color: var(--a); }
+table.ps.rt td.o2 input.q { color: #fff; background: var(--a); border-color: var(--a); }
+table.ps.rt input.gr { display: block; width: 100%; margin-top: 3px; border: 0; border-bottom: 1px dashed var(--a); font: 12px var(--font); color: var(--a); padding: 2px 0; outline: none; background: none; }
+table.ps.rt input.gr:focus { border-bottom-style: solid; }
+table.ps.rt tr.kz td.kzv { color: var(--a); }
+table.ps.rt td.ka { color: var(--m); }
+.rcalc { max-width: 520px; margin: 26px 0 0 auto; border-top: 1px solid var(--k); }
+.rcalc .lab { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--m); padding: 10px 0 4px; }
+.rcalc > div:not(.lab) { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--l); font-size: 13.5px; }
+.rcalc b { font: 400 13px var(--mono); }
+.rcalc .s { border-bottom-color: var(--k) !important; }
+.rcalc .z { border-top: 2px solid var(--k); border-bottom: 2px solid var(--k) !important; font-size: 16px; padding: 10px 0 !important; }
+.rcalc .z b { font-size: 16px; }
+.foot .sum.ka { color: var(--m); }
+@media (max-width: 1100px) { body[data-screen="abrechnen"] .toc { width: 250px; } body[data-screen="abrechnen"] .stage { left: calc(var(--rail) + 250px); } }
+.steps button:disabled { color: var(--l2); cursor: default; } .steps button:disabled:hover { color: var(--l2); }
+.rhead .rst { white-space: nowrap; }
+.rhead .rf span { white-space: nowrap; }
+.toc .rnew { display: block; background: none; border: 0; border-bottom: 1px solid var(--l); cursor: pointer; }
+table.ps.rt td.g input.q:disabled { border-color: transparent; }
+/* 1.5.1: Linie unter der Projektnummer in der Leiste auf der Linie der Projektspalte (Rand am Projektfeld statt am Register) */
+.rail.slim .vnr { border-bottom: 1px solid var(--k); }
+.rail.slim > a:first-of-type { border-top: 0; }
+/* 1.5.1: Fußleisten überall wie im Logbuch, dezenter: Felder 3 Rasterspalten breit, kleine Zahlen */
+.foot.cells > div { flex: 0 0 auto; min-width: calc(var(--row) * 3); box-sizing: border-box; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.foot.cells > div.eq { flex: 0 0 calc(var(--row) * 3); }
+.foot.cells .lab { font-size: 10px; white-space: nowrap; }
+.foot.cells .v, .foot.cells .v.sm, .foot .sum { font: 400 15px var(--mono); letter-spacing: 0; }
+.foot.cells > div.tx { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow: hidden; }
+.foot.cells > div.tx .v { overflow: hidden; text-overflow: ellipsis; font-family: var(--font); }
+.foot.cells > div.tx .hint { font-size: 13px; }
+.foot.cells > div.tx.end { border-right: 0; border-left: 1px solid var(--k); }
+.foot.cells > div.ka .v { color: var(--m); }
+.foot.cells > button { font-size: 13px; }
+.foot.cells > div.eq { flex: 0 0 auto; min-width: calc(var(--row) * 3); }
+.foot.cells > div.tx { min-width: calc(var(--row) * 3); }
+/* 1.5.1: Projektliste mit Filter laufend · abgeschlossen in der Kopfzeile */
+.pcol .pch.pcfl { padding: 0 0 0 22px; align-items: stretch; }
+.pcol .pch.pcfl b { margin-right: auto; display: flex; align-items: center; }
+.pcol .pch.pcfl .pcft { border-left: 1px solid var(--l); padding: 0 14px; font: 400 11px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--m); }
+.pcol .pch.pcfl .pcft:hover, .pcol .pch.pcfl .pcft.on { color: var(--a); }
+#pcList .pcnone { padding: 11px 22px; font-size: 13px; color: var(--m); border-bottom: 1px solid var(--l); }
+/* 1.5.1: „+ Neues Projekt“ und „Projekt löschen“ in einer Zeile auf Höhe der Fußleiste */
+.pcol .pcact { display: flex; height: var(--foot); flex-shrink: 0; box-sizing: border-box; border-top: 1px solid var(--k); }
+.pcol .pcact > button { flex: 1 1 50%; height: 100%; min-height: 0; border: 0; padding: 0 22px; display: flex; align-items: center; }
+.pcol .pcact > .pcdel { border-left: 1px solid var(--k); border-top: 0; }
+/* 1.5.1: Projekte-Kopf mit Linie oben, Filter ohne Trennstriche; Listenzeilen so hoch wie das ⚙-Feld, damit die Linien durchlaufen */
+:root { --li: 44px; }
+.pcol .pch.sub.pcfl { border-top: 1px solid var(--k); }
+.pcol .pch.pcfl .pcft { border-left: 0; padding: 0 0 0 18px; }
+.pcol .pch.pcfl .pcft:last-child { padding-right: 22px; }
+.pcol #pcList .pco, .pcol #pcList .pcnone { height: var(--li); min-height: 0; box-sizing: border-box; padding-top: 0; padding-bottom: 0; align-items: center; }
+.pcol #pcList .pcnone { display: flex; }
+.pcol #pcList .pco, .pcol #pcList .pcnone { border-bottom: 0; }
+.pcol #pcList .pco:not([hidden]) ~ .pco { border-top: 1px solid var(--l); }
+.rail.slim .vs { height: var(--li); box-sizing: border-box; }
+/* 1.5.1: Projektliste zeigt höchstens 6 Zeilen, danach scrollen */
+.pcol #pcList { max-height: calc(var(--li) * 6); overflow-y: auto; flex-shrink: 0; }
