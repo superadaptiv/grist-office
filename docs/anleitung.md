@@ -27,7 +27,11 @@ Tipp: Die Seite mit dem Widget in Grist so breit wie möglich machen (die andere
 
 ## 3. Arbeiten
 
-Links steht immer das gewählte Projekt. „wechseln ↓“ öffnet die Liste mit Suche, den zuletzt benutzten Projekten und „+ Neues Projekt …“. Darunter die drei Register.
+Links steht eine schmale Leiste: oben senkrecht das gewählte Projekt als **Nummer-ID** (z. B. „2601-ABC“), darunter die Register **01 Logbuch** und **02 Ausschreibung & Vergabe**, unten ⚙ Einstellungen und die laufende Zeit (■ stoppt sie).
+
+**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter **Projekt wechseln** mit den anderen Projekten, „+ Neues Projekt“ und ganz unten „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
+
+![Projektspalte](bilder/3_Projektspalte.png)
 
 ### 01 Logbuch
 
@@ -48,12 +52,12 @@ Beim Start einer Ausschreibung und beim Zuschlag schreibt die App selbst eine No
 
 ![Abhaken](bilder/7_Abhaken.png)
 
-### 02 Leistungsverzeichnisse
+### 02 Ausschreibung & Vergabe
 
 ![LVs](bilder/2_LVs.png)
 
 Die LVs des Projekts mit Fortschritt, Stunden aus dem Logbuch und Netto-Summe. „+ Neues LV“: Bezeichnung, Gewerk. Leer, als Kopie oder DIN 276. ⋯ bietet Kopieren, Zurück auf Entwurf und Löschen.
-Ein Klick auf ein LV öffnet es. Die Leiste links wird dann schmal. Oben stehen „← LVs“ (zurück zur Liste), die Auswahl der anderen LVs des Projekts und die drei Schritte:
+Ein Klick auf ein LV öffnet es. Oben stehen „← LVs“ (zurück zur Liste), die Auswahl der anderen LVs des Projekts und rechts die drei Schritte:
 
 | Schritt | Was man tut |
 |---|---|
@@ -63,9 +67,7 @@ Ein Klick auf ein LV öffnet es. Die Leiste links wird dann schmal. Oben stehen 
 
 ![Schreiben](bilder/4_LV_Schreiben.png)
 
-### 03 Projektdaten
-
-Direkt in die Felder schreiben. Gespeichert wird beim Verlassen eines Feldes. Löschen geht nur, solange das Projekt keine LVs und keine Logbuch-Einträge hat.
+### Drucken
 
 Drucken öffnet zuerst eine **Druckvorschau** in einem neuen Fenster: alle Seiten, oben „Schließen“ und „Drucken“. Im Druckfenster „Als PDF speichern“ wählen. Falls kein Fenster aufgeht: Pop-ups für die Grist-Adresse erlauben.
 

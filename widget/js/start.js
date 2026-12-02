@@ -20,49 +20,23 @@ function lvProgress(l) {
   return { bars: ["c", "", ""], text: `Schreiben · ${ps.length} Positionen${noQty ? ` · ${noQty} ohne Menge` : ""}` };
 }
 
-// ---------- Projektwähler (in der Seitenleiste) ----------
-function closeProjMenu() { $("pmenu")?.remove(); }
-ACT.projMenu = (el, e) => {
-  e?.stopPropagation();
-  if ($("pmenu")) return closeProjMenu();
-  const m = document.createElement("div");
-  m.id = "pmenu"; m.className = "pmenu";
-  const r = el.getBoundingClientRect();
-  m.style.left = r.left + "px"; m.style.top = (r.bottom + 6) + "px";
-  m.innerHTML = `<input type="search" id="pmSearch" placeholder="Projekt suchen …" autocomplete="off"><div id="pmList"></div>
-    <button class="pm-new" data-act="newProject">+ Neues Projekt …</button>`;
-  document.body.appendChild(m);
-  const cur = project()?.id;
-  const item = p => `<button class="pm-it ${p.id === cur ? "on" : ""}" data-act="pickProject" data-id="${p.id}"><span>${esc(projLabel(p))}</span><small>${esc(p.Projektnummer || "")}</small></button>`;
-  const draw = () => {
-    const q = $("pmSearch").value.trim().toLowerCase();
-    const all = projSorted();
-    let h;
-    if (q) {
-      const hit = all.filter(p => [p.Projektname, p.Projektnummer, p.Bauherr, p.Ort].join(" ").toLowerCase().includes(q));
-      h = hit.length ? hit.map(item).join("") : `<div class="pm-none">Kein Projekt gefunden.</div>`;
-    } else {
-      const rec = ui.recent.map(id => byId(db.projekte, id)).filter(Boolean).slice(0, 3);
-      const rest = all.filter(p => !rec.includes(p));
-      h = (rec.length ? `<div class="pm-hd">Zuletzt</div>${rec.map(item).join("")}` : "") +
-          (rest.length ? `<div class="pm-hd">${rec.length ? "Alle Projekte" : "Projekte"}</div>${rest.map(item).join("")}` : "");
-    }
-    $("pmList").innerHTML = h;
-  };
-  draw();
-  $("pmSearch").addEventListener("input", draw);
-  $("pmSearch").addEventListener("keydown", ev => {
-    if (ev.key === "Enter") { ev.preventDefault(); $("pmList").querySelector(".pm-it")?.click(); }
-    if (ev.key === "Escape") closeProjMenu();
-  });
-  $("pmSearch").focus();
+// ---------- Projektspalte (Klick auf Projektnummer-ID in der Seitenleiste) ----------
+// Zeigt Projektdaten zum Bearbeiten und die Liste zum Wechseln; buero.js zeichnet sie.
+function closeProjMenu() { if (ui.pcol) { ui.pcol = false; renderAll(); } }
+ACT.projMenu = async () => {
+  if (ui.pcol) await flushAll();
+  ui.pcol = !ui.pcol; renderAll();
+  if (ui.pcol && !project()) $("pcSearch")?.focus();
 };
-document.addEventListener("mousedown", e => { if ($("pmenu") && !e.target.closest("#pmenu, [data-act=projMenu]")) closeProjMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeProjMenu(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !ui.pcol || $("dlg").open) return;
+  if (e.target.closest?.("#pcol input")) e.target.blur();
+  closeProjMenu();
+});
 
 ACT.pickProject = async el => {
-  closeProjMenu();
   await flushAll();
+  ui.pcol = false;
   rememberProject(Number(el.dataset.id));
   if (ui.screen === "lv") ui.screen = "start";
   ui.posId = null; ui.ask = null;
@@ -151,7 +125,7 @@ async function insertDin276(lid) {
 }
 
 // ---------- Projekt-Maske (neu und bearbeiten) ----------
-const PROJ_FIELDS = [["Projektnummer", "Projektnummer"], ["Projektname", "Projektname"], ["Bauherr", "Bauherr"], ["Strasse", "Straße"], ["PLZ", "PLZ"], ["Ort", "Ort"]];
+const PROJ_FIELDS = [["Projektnummer", "Projektnummer"], ["Kuerzel", "ID"], ["Projektname", "Projektname"], ["Bauherr", "Bauherr"], ["Strasse", "Straße"], ["PLZ", "PLZ"], ["Ort", "Ort"]];
 function nextProjNr() {
   const nrs = db.projekte.map(p => parseInt(p.Projektnummer, 10)).filter(Number.isFinite);
   return nrs.length ? String(Math.max(...nrs) + 1) : "";

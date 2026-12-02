@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.4.0 – 02.12.2026
+
+- **Schmale Seitenleiste auf allen Seiten** (64 px): oben senkrecht **Projektnummer-ID**, darunter die Register senkrecht beschriftet, **01 Logbuch** (mit Zahl der offenen Aufgaben) und **02 Ausschreibung & Vergabe**, unten ⚙ Einstellungen und die laufende Zeit mit Stopp. Das gewählte Register ist fett mit orangem Balken links. Die Seiten haben dadurch mehr Platz.
+- **Register 03 Projektdaten entfällt.** Ein Klick auf die Projektnummer-ID öffnet stattdessen die **Projektspalte** neben der Leiste, der Inhalt rückt nach rechts. Darin: Projektdaten direkt bearbeiten (gespeichert beim Verlassen eines Feldes), Zahl der LVs und Einträge, **Projekt wechseln** (zuletzt benutzte zuerst, ab 7 Projekten mit Suche), **+ Neues Projekt** und **Projekt löschen**. ✕ oder Esc schließt sie. Das Menü „wechseln ↓“ entfällt.
+- **Neues Feld ID** bei den Projekten, ein Kürzel wie „ABC“. Es steht in der Projektspalte in der ersten Reihe neben der Projektnummer. Ohne ID zeigt die Leiste nur die Nummer.
+- **Reiter rechtsbündig:** Die Schritte im LV (Schreiben · Ausschreiben · Vergeben) stehen jetzt rechts wie die Reiter im Logbuch, in gleicher Schrift. ⚙ ist aus der LV-Kopfzeile in die Leiste gewandert.
+- **Datenmodell:** neue Spalte **Projekte.Kuerzel** (Bezeichnung „ID“). In einer vorhandenen Datei zeigt die App „Datenmodell ergänzen“, ein Klick legt sie an.
+
+## 1.3.2 – 01.12.2026
+
+- Register 02 heißt jetzt **Ausschreibung & Vergabe** (vorher „Leistungsverzeichnisse“).
+
 ## 1.3.1 – 01.12.2026
 
 - Kopfzeile der Leistungsverzeichnisse ist jetzt so hoch wie bei Logbuch und Projektdaten (vorher 30 px zu tief).

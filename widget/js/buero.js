@@ -305,7 +305,7 @@ SCREENS.start = () => {
   const p = project(), list = lvsOf(p.id), log = logOf(p.id);
   const sum = round2(list.reduce((s, l) => s + lvTotal(l.id), 0));
   return {
-    title: "Leistungsverzeichnisse",
+    title: "Ausschreibung & Vergabe",
     head: `<button class="btn p" data-act="newLv" data-project="${p.id}">+ Neues LV</button>`,
     body: `<div class="cap lvc"><b>Nr.</b><b>Bezeichnung</b><b>Stand</b><b class="num">Stunden</b><b class="num">Netto €</b><b></b></div>
       ${list.map(l => {
@@ -324,23 +324,46 @@ SCREENS.start = () => {
 };
 
 // ======================================================
-// 03 PROJEKTDATEN (direkt bearbeiten, gespeichert beim Verlassen eines Feldes)
+// PROJEKTSPALTE: Projektdaten bearbeiten, Projekt wechseln, neu, löschen
+// Öffnet sich mit Klick auf Projektnummer-ID in der Seitenleiste.
 // ======================================================
-SCREENS.projekt = () => {
-  const p = project(), span = { Projektname: "s3", Bauherr: "s2", Strasse: "s2", Ort: "s3" };
-  const nLv = lvsOf(p.id).length, nLog = logOf(p.id).length;
-  return {
-    title: "Projektdaten", head: "",
-    body: `<form id="pform" class="pform" onsubmit="return false">${PROJ_FIELDS.map(([k, l]) => `<label class="pf ${span[k] || ""}"><span>${l}</span><input name="${k}" value="${esc(p[k] || "")}"></label>`).join("")}</form>
-      <p class="note">Die Projektdaten stehen auf dem Deckblatt jedes LV und auf Stundenliste und Bautagebuch. Änderungen werden beim Verlassen eines Feldes gespeichert.</p>`,
-    foot: `<div><div class="lab">LVs</div><div class="v">${nLv}</div></div><div><div class="lab">Einträge im Logbuch</div><div class="v">${nLog}</div></div><span></span>
-      <button data-act="delProject" ${nLv || nLog ? `disabled title="Geht nur ohne LVs und Logbuch-Einträge."` : ""}>Projekt löschen</button>`
-  };
-};
+function projCol(p) {
+  const f = (k, l, c = "") => `<label class="pc ${c}"><span>${l}</span><input name="${k}" value="${esc(p?.[k] || "")}" autocomplete="off"></label>`;
+  const rec = ui.recent.map(id => byId(db.projekte, id)).filter(Boolean);
+  const others = [...rec, ...projSorted().filter(x => !rec.includes(x))].filter(x => x.id !== p?.id);
+  const nLv = p ? lvsOf(p.id).length : 0, nLog = p ? logOf(p.id).length : 0;
+  return `<div class="pch"><b>Projekt</b><button data-act="projMenu" title="Schließen (Esc)">✕</button></div>
+    ${p ? `<div class="pcbig"><div class="pnr">${esc(projCode(p))}</div><div class="pnm">${esc(projLabel(p))}</div></div>
+    <form id="pform" class="pcf" onsubmit="return false">
+      <div class="pcr">${f("Projektnummer", "Projektnummer", "h")}${f("Kuerzel", "ID", "h")}</div>
+      ${f("Projektname", "Projektname")}${f("Bauherr", "Bauherr")}${f("Strasse", "Straße")}
+      <div class="pcr">${f("PLZ", "PLZ", "w1")}${f("Ort", "Ort", "w2")}</div>
+    </form>
+    <div class="pcs"><span>LVs <b>${nLv}</b></span><span>Einträge <b>${nLog}</b></span></div>` : ""}
+    <div class="pch sub"><b>${p ? "Projekt wechseln" : "Projekte"}</b></div>
+    ${others.length > 6 ? `<input type="search" id="pcSearch" class="pcq" placeholder="Projekt suchen …" autocomplete="off">` : ""}
+    <div id="pcList">${others.map(x => `<button class="pco" data-act="pickProject" data-id="${x.id}" data-q="${esc([x.Projektnummer, x.Kuerzel, x.Projektname, x.Bauherr, x.Ort].join(" ").toLowerCase())}"><i>${esc(projCode(x) === projLabel(x) ? "" : projCode(x))}</i><span>${esc(projLabel(x))}</span></button>`).join("")}</div>
+    <button class="pco add" data-act="newProject">+ Neues Projekt</button>
+    <div class="grow"></div>
+    ${p ? `<button class="pcdel" data-act="delProject" ${nLv || nLog ? `disabled title="Geht nur ohne LVs und Logbuch-Einträge."` : ""}>Projekt löschen</button>` : ""}`;
+}
 document.addEventListener("change", async e => {
   const f = e.target.closest?.("#pform"); const p = project(); if (!f || !p) return;
-  await apply([["UpdateRecord", T.projekte, p.id, { [e.target.name]: e.target.value.trim() }]]);
-  renderRail(false);
+  await apply([["UpdateRecord", T.projekte, p.id, { [e.target.name]: e.target.value.trim() }]], { refresh: false });
+  Object.assign(p, { [e.target.name]: e.target.value.trim() });
+  // nur Kopf und Seitenleiste nachführen, damit das nächste Feld den Fokus behält
+  const big = document.querySelector("#pcol .pcbig");
+  if (big) big.innerHTML = `<div class="pnr">${esc(projCode(p))}</div><div class="pnm">${esc(projLabel(p))}</div>`;
+  const v = document.querySelector("#rail .vnr"); if (v) v.textContent = projCode(p);
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "pcSearch") return;
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#pcList .pco").forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "pcSearch") { e.preventDefault(); document.querySelector("#pcList .pco:not([hidden])")?.click(); }
+  if (e.key === "Enter" && e.target.closest?.("#pform")) e.target.blur();
 });
 ACT.delProject = async () => {
   const p = project(); if (!p) return;
@@ -348,7 +371,7 @@ ACT.delProject = async () => {
   if (!(await confirmBox(`Projekt „${projLabel(p)}“ wirklich löschen?`, "Löschen", true))) return;
   const vids = db.vars.filter(x => refId(x.Projekt) === p.id).map(x => x.id);
   await apply([...(vids.length ? [["BulkRemoveRecord", T.vars, vids]] : []), ["RemoveRecord", T.projekte, p.id]]);
-  ui.recent = ui.recent.filter(x => x !== p.id); ui.projId = null; ui.screen = "log";
+  ui.recent = ui.recent.filter(x => x !== p.id); ui.projId = null; ui.screen = "log"; ui.pcol = false;
   saveUi(); renderAll(); toast("Projekt gelöscht.");
 };
 
@@ -422,34 +445,30 @@ function printDoc(kind, a, b) {
 }
 
 // ======================================================
-// SEITENLEISTE: Projekt, drei Register, laufende Zeit
-// Im LV schmal (64 px), damit das LV Platz hat.
+// SEITENLEISTE: schmal (64 px) auf allen Seiten
+// Projektnummer-ID senkrecht, zwei Register, Einstellungen, laufende Zeit.
 // ======================================================
-const REG = [["log", "01", "Logbuch"], ["start", "02", "Leistungsverzeichnisse"], ["projekt", "03", "Projektdaten"]];
+const REG = [["log", "01", "Logbuch"], ["start", "02", "Ausschreibung & Vergabe"]];
 function renderRail(inLv) {
   const p = project(), run = running(), el = $("rail");
   const cur = inLv ? "start" : ui.screen;
   const rp = run ? byId(db.projekte, refId(run.Projekt)) : null;
-  el.className = "rail" + (inLv ? " slim" : "");
-  if (inLv) {
-    el.innerHTML = `<button class="vnr" data-act="projMenu" title="Projekt wechseln">${esc([p?.Projektnummer, projLabel(p)].filter(Boolean).join(" · "))}</button>
-      ${REG.map(([k, n, l]) => `<a class="${cur === k ? "on" : ""}" data-act="go" data-s="${k}" title="${l}">${n}</a>`).join("")}
-      <div class="grow"></div>
-      ${run ? `<button class="vt" data-act="stopRunning" title="Zeit läuft: ${esc(run.Titel)} · Stopp"><b data-tick="${num(run.Timer_Start)}" data-base="${num(run.Dauer)}">${fmtH(num(run.Dauer) + elapsedH(run))}</b><span></span></button>` : ""}`;
-    return;
-  }
   const open = p ? logOf(p.id).filter(isOpen).length : 0;
-  const cnt = { log: open ? `${open} offen` : "", start: p ? String(lvsOf(p.id).length) : "", projekt: "" };
-  el.innerHTML = `<div class="blk"><div class="sw"><b>Projekt</b><button data-act="projMenu">wechseln ↓</button></div>
-    ${p ? `<div class="pnr">${esc(p.Projektnummer || "–")}</div><div class="pnm">${esc(projLabel(p))}</div>
-    <div class="pmeta">${esc(p.Bauherr || "")}${p.Bauherr ? "<br>" : ""}${esc([p.Strasse, [p.PLZ, p.Ort].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</div>`
-      : `<div class="pnr">–</div><div class="pnm">Kein Projekt</div>`}</div>
-    <nav class="nav">${REG.map(([k, n, l]) => `<a class="${cur === k ? "on" : ""}" data-act="go" data-s="${k}"><i>${n}</i>${l}<small>${cnt[k]}</small></a>`).join("")}</nav>
+  el.className = "rail slim";
+  el.innerHTML = `<button class="vnr" data-act="projMenu" title="${esc(p ? projLabel(p) + " · " : "")}Projektdaten und Projekt wechseln">${esc(projCode(p) || "Projekt")}</button>
+    ${REG.map(([k, n, l]) => `<a class="${cur === k ? "on" : ""}" data-act="go" data-s="${k}" title="${esc(l)}"><span class="vl"><i>${n}</i>${esc(l)}</span>${k === "log" && open ? `<em title="${open} offen">${open}</em>` : ""}</a>`).join("")}
     <div class="grow"></div>
-    <button class="set" data-act="settings">⚙ Einstellungen</button>
-    <div class="tm">${run ? `<div class="lab">Zeit läuft${rp && rp.id !== p?.id ? " · " + esc(rp.Projektnummer || projLabel(rp)) : ""}</div>
-      <div class="t"><b data-tick="${num(run.Timer_Start)}" data-base="${num(run.Dauer)}" data-sec="1">${fmtSec(num(run.Dauer) + elapsedH(run))}</b><button class="st" data-act="stopRunning" title="Stopp"><span></span></button></div><small>${esc(run.Titel)}</small>`
-      : `<div class="lab">Keine Zeit läuft</div><small class="muted">▶ bei einer Aufgabe startet die Zeitmessung.</small>`}</div>`;
+    <button class="vs" data-act="settings" title="Einstellungen">⚙</button>
+    ${run ? `<button class="vt" data-act="stopRunning" title="Zeit läuft: ${esc(run.Titel)}${rp && rp.id !== p?.id ? " · " + esc(projCode(rp)) : ""} · Stopp"><b data-tick="${num(run.Timer_Start)}" data-base="${num(run.Dauer)}">${fmtH(num(run.Dauer) + elapsedH(run))}</b><span></span></button>` : ""}`;
+  // Projektspalte daneben
+  let col = $("pcol");
+  if (ui.pcol) {
+    if (!col) { col = document.createElement("aside"); col.id = "pcol"; col.className = "pcol"; $("app").appendChild(col); }
+    const q = $("pcSearch")?.value || "";
+    col.innerHTML = projCol(p);
+    if (q && $("pcSearch")) { $("pcSearch").value = q; $("pcSearch").dispatchEvent(new Event("input", { bubbles: true })); }
+  } else col?.remove();
+  document.body.classList.toggle("pcol-open", !!ui.pcol);
 }
 ACT.go = async el => {
   await flushAll();

@@ -1,11 +1,13 @@
 # LV-App für Grist
 
 Projekte führen und Leistungsverzeichnisse schreiben, ausschreiben und vergeben – als ein Custom Widget für **Grist**.
-Links steht immer das Projekt, daneben drei Register:
+Links steht immer eine schmale Leiste mit dem Projekt (Nummer-ID, z. B. „2601-ABC“) und zwei Registern:
 
-| 01 Logbuch | 02 Leistungsverzeichnisse | 03 Projektdaten |
-|---|---|---|
-| Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in drei Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben**. | Nummer, Name, Bauherr, Anschrift. Stehen auf jedem Deckblatt und jedem Ausdruck. |
+| 01 Logbuch | 02 Ausschreibung & Vergabe |
+|---|---|
+| Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in drei Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben**. |
+
+Ein Klick auf die Projektnummer öffnet die **Projektspalte**: Nummer, ID, Name, Bauherr, Anschrift bearbeiten und das Projekt wechseln.
 
 ![Logbuch](docs/bilder/1_Logbuch.png)
 
@@ -18,7 +20,7 @@ Links steht immer das Projekt, daneben drei Register:
 | Ordner / Datei | Inhalt |
 |---|---|
 | `widget/` | die App (eine Seite, keine Installation, keine Bibliotheken außer Paged.js für den Druck) |
-| `widget/js/` | `kern` (Datenmodell, Grist) · `rechnen` (Formeln, Variablen) · `ausgabe` (Druck, Excel, Einlesen) · `start` (neues LV, Projektwahl) · `schreiben` · `ausschreiben` · `vergeben` · `einstellungen` · `buero` (Seitenleiste, Logbuch, LV-Liste, Projektdaten, Stundenliste) · `app` (Rahmen) |
+| `widget/js/` | `kern` (Datenmodell, Grist) · `rechnen` (Formeln, Variablen) · `ausgabe` (Druck, Excel, Einlesen) · `start` (neues LV, Projektwahl) · `schreiben` · `ausschreiben` · `vergeben` · `einstellungen` · `buero` (Seitenleiste, Logbuch, LV-Liste, Projektspalte, Stundenliste) · `app` (Rahmen) |
 | `dev/mock-grist.js` | Grist-Nachbildung für die Vorschau ohne Grist |
 | `docs/` | Anleitung, Datenmodell, Bilder |
 | `CHANGELOG.md` | was sich in welcher Version geändert hat |

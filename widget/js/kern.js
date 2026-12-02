@@ -5,7 +5,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "1.3.1";
+const VERSION = "1.4.0";
 
 // ------------------------------------------------------
 // DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)
@@ -24,7 +24,7 @@ const EINHEITEN = ["psch", "Stk", "m", "m2", "m3", "lfm", "kg", "t", "h", "Wo"];
 
 const SCHEMA = [
   { table: T.projekte, cols: [
-    { id: "Projektnummer", type: "Text" }, { id: "Projektname", type: "Text" }, { id: "Bauherr", type: "Text" },
+    { id: "Projektnummer", type: "Text" }, { id: "Kuerzel", type: "Text", label: "ID" }, { id: "Projektname", type: "Text" }, { id: "Bauherr", type: "Text" },
     { id: "Strasse", type: "Text", label: "Straße" }, { id: "PLZ", type: "Text" }, { id: "Ort", type: "Text" }
   ]},
   { table: T.lvs, cols: [
@@ -107,15 +107,17 @@ const db = { projekte: [], lvs: [], titel: [], pos: [], vars: [], firmen: [], an
 let schema = { missingTables: [], missingCols: [] };
 let settings = { ...DEFAULT_SETTINGS };
 const ui = {
-  screen: localStorage.getItem("lv1.screen") || "log",     // log (01 Logbuch) | start (02 LVs) | projekt (03 Projektdaten) | lv (im LV)
+  screen: localStorage.getItem("lv1.screen") || "log",     // log (01 Logbuch) | start (02 Ausschreibung & Vergabe) | lv (im LV)
   step: Number(localStorage.getItem("lv1.step")) || 1,      // 1 Schreiben · 2 Ausschreiben · 3 Vergeben
   lvId: Number(localStorage.getItem("lv1.lv")) || null,
   projId: Number(localStorage.getItem("lv1.proj")) || null,   // gewähltes Projekt
   recent: (localStorage.getItem("lv1.recent") || "").split(",").map(Number).filter(Boolean),  // zuletzt benutzte Projekte
   posId: null, titleId: null,
   filter: "alles",   // Logbuch: alles | Aufgabe | Zeit | Notiz
-  ask: null          // Logbuch: Aufgabe, die gerade abgehakt wird (Abfrage der Zeit)
+  ask: null,         // Logbuch: Aufgabe, die gerade abgehakt wird (Abfrage der Zeit)
+  pcol: false        // Projektspalte neben der Seitenleiste offen
 };
+if (ui.screen === "projekt") { ui.screen = "log"; ui.pcol = true; }   // früheres Register 03
 function saveUi() {
   localStorage.setItem("lv1.screen", ui.screen);
   localStorage.setItem("lv1.step", ui.step);
@@ -191,6 +193,8 @@ function rememberProject(id) {
   ui.recent = [id, ...ui.recent.filter(x => x !== id)].slice(0, 5);
 }
 const lvLabel = l => `LV ${l?.LV_Nummer || "?"} ${l?.LV_Bezeichnung || ""}`.trim();
+// Kurzform für die Seitenleiste: Projektnummer-ID, z. B. 2601-ABC
+const projCode = p => p ? ([p.Projektnummer, p.Kuerzel].map(x => String(x || "").trim()).filter(Boolean).join("-") || projLabel(p)) : "";
 const projLabel = p => p ? (p.Projektname || p.Projektnummer || "Projekt") : "";
 const stand = l => STAND.includes(l?.Bearbeitungsstand) ? l.Bearbeitungsstand : "Entwurf";
 const isLocked = (l = lv()) => stand(l) !== "Entwurf";

@@ -9,7 +9,7 @@ function currentScreen() {
   if (schema.missingTables.length || schema.missingCols.length) return "repair";
   if (ui.screen === "lv" && lv()) return ["", "schreiben", "ausschreiben", "vergeben"][ui.step] || "schreiben";
   if (!project()) return "noproject";
-  return ["log", "start", "projekt"].includes(ui.screen) ? ui.screen : "log";
+  return ["log", "start"].includes(ui.screen) ? ui.screen : "log";
 }
 
 function renderAll() {
@@ -17,11 +17,10 @@ function renderAll() {
   const inLv = ["schreiben", "ausschreiben", "vergeben"].includes(s), setup = s === "setup" || s === "repair";
   document.body.dataset.screen = s;
   document.body.dataset.mode = setup ? "setup" : inLv ? "lv" : "page";
-  closeProjMenu();
   $("top").hidden = !inLv;
   $("steps").hidden = !inLv;
   $("rail").hidden = setup;
-  if (!setup) renderRail(inLv);
+  if (!setup) renderRail(inLv); else { $("pcol")?.remove(); document.body.classList.remove("pcol-open"); }
   if (inLv) {
     const st = stand(lv()), done = { 1: st !== "Entwurf", 2: st !== "Entwurf" && lvBids().some(b => b.Status !== "angefragt"), 3: st === "Beauftragt" };
     $("steps").querySelectorAll("button").forEach(b => {
@@ -63,7 +62,7 @@ ACT.step = async el => { await flushAll(); ui.step = Number(el.dataset.step); sa
 
 // ---------- Einrichtung ----------
 SCREENS.setup = () => ({ main: `<div class="center-card card">
-  <div class="kick">Logbuch · Leistungsverzeichnisse · Projektdaten</div>
+  <div class="kick">Logbuch · Ausschreibung &amp; Vergabe · Projektdaten</div>
   <h1>Willkommen</h1>
   <p>Diese Grist-Datei ist noch leer. Ein Klick legt alle Tabellen an, die die App braucht:</p>
   <p class="muted small">${SCHEMA.map(d => esc(d.table)).join(" · ")}</p>
@@ -86,7 +85,7 @@ ACT.setup = async () => {
 
 // Kleines Beispiel: Projekt, LV mit zwei Titeln, Variablen, drei Firmen
 async function createDemo() {
-  const r1 = await apply([["AddRecord", T.projekte, null, { Projektnummer: "2601", Projektname: "Beispiel Anbau", Bauherr: "Familie Muster", Strasse: "Musterweg 1", PLZ: "12345", Ort: "Musterstadt" }]], { refresh: false });
+  const r1 = await apply([["AddRecord", T.projekte, null, { Projektnummer: "2601", Kuerzel: "BAN", Projektname: "Beispiel Anbau", Bauherr: "Familie Muster", Strasse: "Musterweg 1", PLZ: "12345", Ort: "Musterstadt" }]], { refresh: false });
   const pid = newId(r1);
   rememberProject(pid); saveUi();
   const r2 = await apply([
@@ -146,7 +145,7 @@ async function refresh() {
 function isTyping() {
   const a = document.activeElement;
   if (a?.id === "qi" && !a.value) return pendingSaves() || $("dlg").open;   // leeres Logbuch-Eingabefeld hält nichts auf
-  return pendingSaves() || $("dlg").open || ui.ask || $("pmenu") || (a && a.closest?.("#main") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  return pendingSaves() || $("dlg").open || ui.ask || (a && a.closest?.("#main, #pcol") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 
 async function init() {
