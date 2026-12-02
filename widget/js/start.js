@@ -157,6 +157,7 @@ function projectDialog(p) {
       }
       const rec = Object.fromEntries(PROJ_FIELDS.map(([k]) => [k, String(fd.get(k) || "").trim()]));
       if (isNew) {
+        rec.Status = "laufend";
         const r = await apply([["AddRecord", T.projekte, null, rec]]);
         rememberProject(newId(r));
         ui.screen = "log"; saveUi();

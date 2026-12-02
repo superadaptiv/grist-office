@@ -5,7 +5,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "1.4.0";
+const VERSION = "1.4.2";
 
 // ------------------------------------------------------
 // DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)
@@ -19,13 +19,15 @@ const ch = list => JSON.stringify({ choices: list });
 const EUR = JSON.stringify({ decimals: 2, maxDecimals: 2, numMode: "currency", currency: "EUR" });
 const STAND = ["Entwurf", "Ausschreibung", "Beauftragt"];
 const POSTYP = ["Normal", "Eventualposition", "Bedarfsposition", "Alternativposition"];
+const PROJ_STATUS = ["laufend", "abgeschlossen", "Archiv"];
 const BID_STATUS = ["angefragt", "abgegeben", "Zuschlag", "Absage", "ausgeschlossen"];
 const EINHEITEN = ["psch", "Stk", "m", "m2", "m3", "lfm", "kg", "t", "h", "Wo"];
 
 const SCHEMA = [
   { table: T.projekte, cols: [
     { id: "Projektnummer", type: "Text" }, { id: "Kuerzel", type: "Text", label: "ID" }, { id: "Projektname", type: "Text" }, { id: "Bauherr", type: "Text" },
-    { id: "Strasse", type: "Text", label: "Straße" }, { id: "PLZ", type: "Text" }, { id: "Ort", type: "Text" }
+    { id: "Strasse", type: "Text", label: "Straße" }, { id: "PLZ", type: "Text" }, { id: "Ort", type: "Text" },
+    { id: "Status", type: "Choice", widgetOptions: ch(PROJ_STATUS) }
   ]},
   { table: T.lvs, cols: [
     { id: "LV_Nummer", type: "Text", label: "LV-Nummer" }, { id: "LV_Bezeichnung", type: "Text", label: "LV-Bezeichnung" },
@@ -115,7 +117,8 @@ const ui = {
   posId: null, titleId: null,
   filter: "alles",   // Logbuch: alles | Aufgabe | Zeit | Notiz
   ask: null,         // Logbuch: Aufgabe, die gerade abgehakt wird (Abfrage der Zeit)
-  pcol: false        // Projektspalte neben der Seitenleiste offen
+  pcol: false,       // Projektspalte neben der Seitenleiste offen
+  pcOpen: {}         // Projektspalte: aufgeklappte Gruppen (abgeschlossen, Archiv)
 };
 if (ui.screen === "projekt") { ui.screen = "log"; ui.pcol = true; }   // früheres Register 03
 function saveUi() {
@@ -184,9 +187,10 @@ const projectOf = l => byId(db.projekte, refId(l?.Projekt));
 // Aktuelles Projekt: im LV das Projekt des LV, sonst das gewählte (oder zuletzt/erste vorhandene)
 const project = () => {
   if (ui.screen === "lv" && lv()) return projectOf(lv());
-  return byId(db.projekte, ui.projId) || ui.recent.map(id => byId(db.projekte, id)).find(Boolean) || projSorted()[0] || null;
+  return byId(db.projekte, ui.projId) || ui.recent.map(id => byId(db.projekte, id)).find(Boolean) || projSorted().find(p => projStatus(p) === "laufend") || projSorted()[0] || null;
 };
-const projSorted = () => [...db.projekte].sort((a, b) => String(b.Projektnummer || "").localeCompare(String(a.Projektnummer || ""), "de", { numeric: true }));
+const projSorted = () => [...db.projekte].sort((a, b) => String(a.Projektnummer || "").localeCompare(String(b.Projektnummer || ""), "de", { numeric: true }));
+const projStatus = p => PROJ_STATUS.includes(p?.Status) ? p.Status : "laufend";
 function rememberProject(id) {
   if (!id) return;
   ui.projId = id;

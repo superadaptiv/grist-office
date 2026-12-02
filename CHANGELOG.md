@@ -1,5 +1,18 @@
 # Änderungen
 
+## 1.4.2 – 02.12.2026
+
+- **Projektspalte:** Projektnummer und ID stehen eine Zeile höher, direkt unter dem Projektnamen. Die Linie darunter schließt mit dem Projektfeld der Leiste ab, die Felder darunter rücken mit nach oben.
+
+## 1.4.1 – 02.12.2026
+
+- **Projektliste nach Projektnummer sortiert**, aufsteigend.
+- **Keine fette Schrift** mehr beim gewählten Register in der Leiste, nur der orange Balken bleibt.
+- **Raster 58 px:** Leiste und Projektspalte teilen dieselben Linien. Das Projektfeld ist 4 Zeilen hoch, „01 Logbuch“ 3 Zeilen, „02 Ausschreibung & Vergabe“ 4 Zeilen.
+- **Projektstatus** laufend · abgeschlossen · Archiv, in der Projektspalte unter PLZ/Ort. In der Liste stehen laufende Projekte offen, „Abgeschlossen“ und „Archiv“ sind eingeklappte Gruppen mit Anzahl. Die Suche findet alle. Neue Projekte sind „laufend“, bestehende ohne Status gelten als laufend.
+- **Stunden in der Fußleiste des Logbuchs 20 % kleiner** (17,6 statt 22 px).
+- **Datenmodell:** neue Spalte **Projekte.Status**. In einer vorhandenen Datei zeigt die App „Datenmodell ergänzen“, ein Klick legt sie an.
+
 ## 1.4.0 – 02.12.2026
 
 - **Schmale Seitenleiste auf allen Seiten** (64 px): oben senkrecht **Projektnummer-ID**, darunter die Register senkrecht beschriftet, **01 Logbuch** (mit Zahl der offenen Aufgaben) und **02 Ausschreibung & Vergabe**, unten ⚙ Einstellungen und die laufende Zeit mit Stopp. Das gewählte Register ist fett mit orangem Balken links. Die Seiten haben dadurch mehr Platz.

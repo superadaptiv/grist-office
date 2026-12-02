@@ -29,7 +29,7 @@ Tipp: Die Seite mit dem Widget in Grist so breit wie möglich machen (die andere
 
 Links steht eine schmale Leiste: oben senkrecht das gewählte Projekt als **Nummer-ID** (z. B. „2601-ABC“), darunter die Register **01 Logbuch** und **02 Ausschreibung & Vergabe**, unten ⚙ Einstellungen und die laufende Zeit (■ stoppt sie).
 
-**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter **Projekt wechseln** mit den anderen Projekten, „+ Neues Projekt“ und ganz unten „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
+**Projektspalte:** Ein Klick auf die Projektnummer öffnet daneben eine Spalte. Dort stehen die Projektdaten zum direkten Bearbeiten (Projektnummer und ID in der ersten Reihe, dann Name, Bauherr, Straße, PLZ, Ort; gespeichert beim Verlassen eines Feldes), darunter der **Status** (laufend · abgeschlossen · Archiv), dann **Projekt wechseln** mit den anderen Projekten, nach Projektnummer sortiert. Laufende stehen offen, „Abgeschlossen“ und „Archiv“ sind eingeklappte Gruppen, ein Klick klappt sie auf, die Suche findet alle. Dann „+ Neues Projekt“ und ganz unten „Projekt löschen“ (geht nur ohne LVs und Logbuch-Einträge). ✕ oder Esc schließt die Spalte.
 
 ![Projektspalte](bilder/3_Projektspalte.png)
 
@@ -81,7 +81,7 @@ Drucken öffnet zuerst eine **Druckvorschau** in einem neuen Fenster: alle Seite
 
 | Tabelle | Spalten |
 |---|---|
-| **Projekte** | Projektnummer, Projektname, Bauherr, Strasse, PLZ, Ort |
+| **Projekte** | Projektnummer, Kuerzel (ID), Projektname, Bauherr, Strasse, PLZ, Ort, Status (laufend · abgeschlossen · Archiv) |
 | **Leistungsverzeichnisse** | LV_Nummer, LV_Bezeichnung, Projekt → Projekte, Gewerk, Bearbeitungsstand (Entwurf · Ausschreibung · Beauftragt), Vorbemerkung, Nachbemerkung, Vergabeverfahren, Angebotsfrist, Ausfuehrung, Ort_Angebotsabgabe |
 | **Titel** | Titelnummer, Titelbezeichnung, Leistungsverzeichnis → LV, Uebergeordnet → Titel, Sortierung, Vorbemerkung, Nachbemerkung |
 | **Positionen** | Titel → Titel, Positionsnummer (OZ), Sortierung, Kurztext, Langtext, Menge, Mengenformel, Einheit, Einheitspreis (Kostenansatz), Gesamtpreis (Formel), Positionstyp, LV (Formel) |
@@ -98,7 +98,6 @@ Die Tabellen- und Spaltennamen sind dieselben wie im alten LV-Editor. Daten lass
 
 ## Noch nicht drin (Ideen für spätere Versionen)
 
-- Status „laufend / abgeschlossen“ für Projekte
 - Handy: Logbuch geht, LVs schreiben ist für große Bildschirme gedacht
 - GAEB X83 an die Bieter ausgeben
 - Nebenangebote

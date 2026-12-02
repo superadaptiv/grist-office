@@ -278,8 +278,8 @@ SCREENS.log = () => {
       ${showOpen ? `<div class="cap"><b>Offen</b><span>${open.length} · fällig</span></div>
       ${open.map(openRow).join("") || `<div class="none">Nichts offen.</div>`}` : ""}
       ${histHtml || `<div class="cap"><b>Verlauf</b><span></span></div><div class="none">Noch keine Einträge.</div>`}`,
-    foot: `<div><div class="lab">Diese Woche</div><div class="v">${fmtHd(sumH(all, ws, ws + 7 * DAY))}</div></div>
-      <div><div class="lab">Projekt gesamt</div><div class="v">${fmtHd(sumH(all))}</div></div><span></span>
+    foot: `<div><div class="lab">Diese Woche</div><div class="v sm">${fmtHd(sumH(all, ws, ws + 7 * DAY))}</div></div>
+      <div><div class="lab">Projekt gesamt</div><div class="v sm">${fmtHd(sumH(all))}</div></div><span></span>
       <button data-act="print" data-kind="tagebuch">Bautagebuch drucken</button><button class="p" data-act="print" data-kind="stunden">Stundenliste drucken</button>`
   };
 };
@@ -329,24 +329,40 @@ SCREENS.start = () => {
 // ======================================================
 function projCol(p) {
   const f = (k, l, c = "") => `<label class="pc ${c}"><span>${l}</span><input name="${k}" value="${esc(p?.[k] || "")}" autocomplete="off"></label>`;
-  const rec = ui.recent.map(id => byId(db.projekte, id)).filter(Boolean);
-  const others = [...rec, ...projSorted().filter(x => !rec.includes(x))].filter(x => x.id !== p?.id);
+  const others = projSorted().filter(x => x.id !== p?.id);
   const nLv = p ? lvsOf(p.id).length : 0, nLog = p ? logOf(p.id).length : 0;
+  const item = x => `<button class="pco" data-act="pickProject" data-id="${x.id}" data-q="${esc([x.Projektnummer, x.Kuerzel, x.Projektname, x.Bauherr, x.Ort].join(" ").toLowerCase())}"><i>${esc(projCode(x) === projLabel(x) ? "" : projCode(x))}</i><span>${esc(projLabel(x))}</span></button>`;
+  const group = st => {
+    const list = others.filter(x => projStatus(x) === st);
+    if (st === "laufend") return list.map(item).join("");
+    if (!list.length) return "";
+    const open = !!ui.pcOpen[st];
+    return `<button class="pcg" data-act="pcGroup" data-st="${st}">${st === "Archiv" ? "Archiv" : "Abgeschlossen"} <b>${list.length}</b><span>${open ? "▴" : "▾"}</span></button>
+      <div class="pcgl" ${open ? "" : "hidden"}>${list.map(item).join("")}</div>`;
+  };
   return `<div class="pch"><b>Projekt</b><button data-act="projMenu" title="Schließen (Esc)">✕</button></div>
     ${p ? `<div class="pcbig"><div class="pnr">${esc(projCode(p))}</div><div class="pnm">${esc(projLabel(p))}</div></div>
     <form id="pform" class="pcf" onsubmit="return false">
       <div class="pcr">${f("Projektnummer", "Projektnummer", "h")}${f("Kuerzel", "ID", "h")}</div>
       ${f("Projektname", "Projektname")}${f("Bauherr", "Bauherr")}${f("Strasse", "Straße")}
       <div class="pcr">${f("PLZ", "PLZ", "w1")}${f("Ort", "Ort", "w2")}</div>
+      <div class="pc pst"><span>Status</span><div class="pseg">${PROJ_STATUS.map(st => `<button type="button" class="${projStatus(p) === st ? "on" : ""}" data-act="projStatus" data-st="${st}">${st}</button>`).join("")}</div></div>
     </form>
     <div class="pcs"><span>LVs <b>${nLv}</b></span><span>Einträge <b>${nLog}</b></span></div>` : ""}
     <div class="pch sub"><b>${p ? "Projekt wechseln" : "Projekte"}</b></div>
     ${others.length > 6 ? `<input type="search" id="pcSearch" class="pcq" placeholder="Projekt suchen …" autocomplete="off">` : ""}
-    <div id="pcList">${others.map(x => `<button class="pco" data-act="pickProject" data-id="${x.id}" data-q="${esc([x.Projektnummer, x.Kuerzel, x.Projektname, x.Bauherr, x.Ort].join(" ").toLowerCase())}"><i>${esc(projCode(x) === projLabel(x) ? "" : projCode(x))}</i><span>${esc(projLabel(x))}</span></button>`).join("")}</div>
+    <div id="pcList">${group("laufend")}${group("abgeschlossen")}${group("Archiv")}</div>
     <button class="pco add" data-act="newProject">+ Neues Projekt</button>
     <div class="grow"></div>
     ${p ? `<button class="pcdel" data-act="delProject" ${nLv || nLog ? `disabled title="Geht nur ohne LVs und Logbuch-Einträge."` : ""}>Projekt löschen</button>` : ""}`;
 }
+ACT.pcGroup = el => { ui.pcOpen[el.dataset.st] = !ui.pcOpen[el.dataset.st]; renderAll(); };
+ACT.projStatus = async el => {
+  const p = project(); if (!p) return;
+  await apply([["UpdateRecord", T.projekte, p.id, { Status: el.dataset.st }]]);
+  renderAll();
+  toast(el.dataset.st === "laufend" ? "Projekt läuft." : `Projekt steht jetzt unter „${el.dataset.st === "Archiv" ? "Archiv" : "Abgeschlossen"}“.`);
+};
 document.addEventListener("change", async e => {
   const f = e.target.closest?.("#pform"); const p = project(); if (!f || !p) return;
   await apply([["UpdateRecord", T.projekte, p.id, { [e.target.name]: e.target.value.trim() }]], { refresh: false });
@@ -360,6 +376,8 @@ document.addEventListener("input", e => {
   if (e.target.id !== "pcSearch") return;
   const q = e.target.value.trim().toLowerCase();
   document.querySelectorAll("#pcList .pco").forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); });
+  document.querySelectorAll("#pcList .pcgl").forEach(g => { g.hidden = q ? false : !ui.pcOpen[g.previousElementSibling.dataset.st]; });
+  document.querySelectorAll("#pcList .pcg").forEach(g => { g.hidden = !!q; });
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.id === "pcSearch") { e.preventDefault(); document.querySelector("#pcList .pco:not([hidden])")?.click(); }
