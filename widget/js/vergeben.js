@@ -113,7 +113,8 @@ function bidDetailHtml(b, r) {
 }
 
 function spiegelHtml(C) {
-  const cols = [...C.ranked.map(r => r.b), ...C.bids.filter(b => !C.ranked.some(r => r.b === b) && C.res.get(b.id).priced)];
+  // gewählte Firma ohne Preise bekommt eine leere Spalte zum Eintippen („Preise von Hand eintragen“)
+  const cols = [...C.ranked.map(r => r.b), ...C.bids.filter(b => !C.ranked.some(r => r.b === b) && (C.res.get(b.id).priced || b.id === bidSel))];
   const nFlags = C.ranked.reduce((s, r) => s + r.flags.length + r.missing.length, 0);
   if (!cols.length) return `<div class="pshead"><h2>Preisspiegel</h2></div><div class="empty card">Sobald ein Angebot eingelesen ist, stehen hier alle Preise nebeneinander.<br><br>
     <button class="btn" data-act="importBid">Angebot einlesen</button> <button class="btn" data-act="handBid">Preise von Hand eintragen</button></div>`;

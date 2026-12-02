@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.5 – 02.12.2026
+
+- **Fehler behoben:** „Preise von Hand eintragen“ in Schritt 3 Vergeben tat scheinbar nichts. Die Firma wurde zwar gewählt, aber ein Angebot ohne Preise bekam keine Spalte im Preisspiegel, so dass es nichts zum Eintippen gab. Jetzt erscheint nach der Wahl eine leere Spalte für die Firma, ein Klick in eine Zelle öffnet das Eingabefeld (Enter speichert, Esc bricht ab, „enthalten“ geht auch).
+
 ## 1.5.4 – 02.12.2026
 
 - **Projektliste fährt von unten aus:** In der Projektspalte steht unten nur die Zeile „Projekte ▴ Laufend Abgeschlossen“. Ein Klick auf „Projekte“ fährt die Liste nach oben aus (höchstens 6 Projekte, dann scrollen; ab 7 Projekten mit Suchfeld, das gleich den Cursor hat), noch ein Klick fährt sie ein. Ein Klick auf Laufend oder Abgeschlossen fährt sie ebenfalls aus.
