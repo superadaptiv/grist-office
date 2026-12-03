@@ -745,3 +745,15 @@ table.ps.rt td.g input.q:disabled { border-color: transparent; }
 .foot.cells .v, .foot.cells .v.sm, .foot .sum { font-size: 14px; line-height: 1.1; }
 .rail.slim .vt { flex-direction: row; gap: 8px; }
 .rail.slim .vt span { margin: 0; width: 10px; height: 10px; }
+/* 1.6.0: Reiter „Projekte“ unten in der Projektspalte (zwischen ⚙ und Fußleiste). Klick fährt die Liste aus,
+   oben darin „+ Neues Projekt | Projekt löschen“, dann der Filter laufend · abgeschlossen, dann die Projekte. */
+.pcol .pctab { height: var(--foot); flex-shrink: 0; box-sizing: border-box; border: 0; border-top: 1px solid var(--k); background: #fff; padding: 0 22px; display: flex; align-items: center; gap: 10px; cursor: pointer; font: 500 12px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--k); }
+.pcol .pctab b { font-weight: 500; }
+.pcol .pctab span { font-size: 10px; color: var(--m); }
+.pcol .pctab:hover, .pcol .pctab:hover span, .pcol .pctab.on, .pcol .pctab.on span { color: var(--a); }
+.pcol .pcdrw { border-top: 0; }
+.pcol .pcdrw.open { max-height: calc(var(--li) * 10 + 2px); border-top: 1px solid var(--k); }
+.pcol .pcdrw .pcact { height: var(--li); border-top: 0; border-bottom: 1px solid var(--l); }
+.pcol .pcdrw .pch.sub.pcfl { height: var(--li); border-top: 0; border-bottom: 1px solid var(--l); padding: 0 22px; justify-content: flex-start; gap: 22px; }
+.pcol .pcdrw .pch.pcfl .pcft { padding: 0; }
+.pcol .pcdrw .pch.pcfl .pcft:last-child { padding-right: 0; }

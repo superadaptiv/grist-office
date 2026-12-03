@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.0 – 03.12.2026
+
+- **Reiter „Projekte“** ganz unten in der Projektspalte, zwischen ⚙/Zeit und der Fußleiste, so hoch wie die Fußleiste. Ein Klick fährt die Projektliste darüber aus, der Reiter wird rot, noch ein Klick fährt sie ein.
+- In der ausgefahrenen Liste oben **„+ Neues Projekt | Projekt löschen“**, darunter der Filter **Laufend · Abgeschlossen**, dann die Projekte (höchstens 6 sichtbar, danach scrollen, ab 7 mit Suchfeld). Die eigene Zeile für Neu/Löschen unten entfällt.
+
 ## 1.5.5 – 02.12.2026
 
 - **Fehler behoben:** „Preise von Hand eintragen“ in Schritt 3 Vergeben tat scheinbar nichts. Die Firma wurde zwar gewählt, aber ein Angebot ohne Preise bekam keine Spalte im Preisspiegel, so dass es nichts zum Eintippen gab. Jetzt erscheint nach der Wahl eine leere Spalte für die Firma, ein Klick in eine Zelle öffnet das Eingabefeld (Enter speichert, Esc bricht ab, „enthalten“ geht auch).
