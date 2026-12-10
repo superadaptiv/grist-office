@@ -63,6 +63,8 @@ const logAction = (l, titel, notiz = "") => ["AddRecord", T.log, null, { Projekt
 // ABFRAGEN
 // ------------------------------------------------------
 const lvShort = l => l ? `LV ${l.LV_Nummer || "?"}` : "";
+// „2601-ABC Anbau Musterstraße 1“ für Hinweise und die graue Zeile unter fremden Aufgaben
+const projShort = p => p ? [projCode(p), p.Projektname].filter((x, i, a) => x && a.indexOf(x) === i).join(" ") : "";
 const logOf = pid => db.log.filter(r => refId(r.Projekt) === pid);
 const lvsOf = pid => db.lvs.filter(l => refId(l.Projekt) === pid).sort((a, b) => String(a.LV_Nummer || "").localeCompare(String(b.LV_Nummer || ""), "de", { numeric: true }));
 const isOpen = r => r.Art === "Aufgabe" && !isTrue(r.Erledigt);
@@ -81,23 +83,30 @@ function sumH(list, from = null, to = null) {
 //   „Notiz: Sockel prüfen“          → Notiz
 //   „1,5h Baustelle“ · „8–9:30 …“   → Zeit, gleich erledigt
 //   „… LV 02“                       → mit LV 02 verknüpft
+//   „2602 Statik anfragen Fr“       → für Projekt 2602 (Nummer oder Nummer-ID vorne)
 // ------------------------------------------------------
 const WD_WORDS = { mo: 1, montag: 1, di: 2, dienstag: 2, mi: 3, mittwoch: 3, do: 4, donnerstag: 4, fr: 5, freitag: 5, sa: 6, samstag: 6, so: 0, sonntag: 0 };
 function parseQuick(text) {
   let s = " " + String(text || "").trim() + " ";
-  const out = { art: "Aufgabe", titel: "", faellig: null, datum: null, von: "", bis: "", dauer: 0, lv: null };
+  const out = { art: "Aufgabe", titel: "", faellig: null, datum: null, von: "", bis: "", dauer: 0, lv: null, proj: ui.target || project()?.id };
   const cut = re => { const m = re.exec(s); if (m) s = s.replace(m[0], " "); return m; };
+
+  // Projekt als erstes Wort: „2602 …“ oder „2602-ABC …“
+  let m = /^\s*(\S+)\s/.exec(s);
+  const w = m && m[1].toLowerCase();
+  const pn = w && db.projekte.find(p => [p.Projektnummer, projCode(p)].some(x => x && String(x).trim().toLowerCase() === w));
+  if (pn) { out.proj = pn.id; s = s.replace(m[0], " "); }
 
   if (cut(/^\s*(notiz|n)\s*:\s*/i)) out.art = "Notiz";
   // Zeitraum 8–9:30 / 13:00-14:30
-  let m = cut(/\s(\d{1,2}(?::\d{2})?)\s*[–-]\s*(\d{1,2}(?::\d{2})?)(?:\s*uhr)?(?=\s)/i);
+  m = cut(/\s(\d{1,2}(?::\d{2})?)\s*[–-]\s*(\d{1,2}(?::\d{2})?)(?:\s*uhr)?(?=\s)/i);
   if (m && normTime(m[1]) && normTime(m[2])) { out.von = normTime(m[1]); out.bis = normTime(m[2]); out.dauer = spanH(out.von, out.bis); out.art = "Zeit"; }
   // Dauer 1,5h / 1:30h / 90 min
   m = cut(/\s(\d+(?:[.,]\d+)?|\d+:\d{2})\s*(h|std|stunden?|min|m)(?=\s)/i);
   if (m) { const u = m[2].toLowerCase(); const v = u.startsWith("m") ? parseDauer(m[1] + "m") : parseDauer(m[1]); if (v > 0) { out.dauer = v; out.art = "Zeit"; } }
   // LV 02
   m = /\s(?:#)?lv\s*0*(\d{1,3})(?=\s)/i.exec(s);
-  if (m) { const l = lvsOf(project()?.id).find(x => Number(x.LV_Nummer) === Number(m[1])); if (l) { out.lv = l.id; s = s.replace(m[0], " "); } }
+  if (m) { const l = lvsOf(out.proj).find(x => Number(x.LV_Nummer) === Number(m[1])); if (l) { out.lv = l.id; s = s.replace(m[0], " "); } }
   // Datum
   let day = null;
   m = cut(/\s(heute|morgen|übermorgen|gestern|vorgestern)(?=\s)/i);
@@ -120,9 +129,16 @@ function parseQuick(text) {
   out.titel = s.replace(/\s+/g, " ").trim().replace(/^[-–:,]\s*/, "");
   return out;
 }
+// „für 2601-ABC Anbau … ↓“: Klick öffnet die Projektwahl für diesen Eintrag (nur bei mehreren Projekten)
+function projHint(p) {
+  if (db.projekte.length < 2) return "";
+  return `für <span class="pj" data-act="targetMenu">${esc(projShort(byId(db.projekte, p.proj)))} ↓</span>`;
+}
 function quickHint(p) {
-  if (!p.titel && !p.dauer) return `<span class="muted">Mit Datum („morgen“, „Fr“, „04.12.“) wird es eine Aufgabe mit Frist. „1,5h …“ oder „8–9:30 …“ bucht Zeit. „Notiz: …“ ist eine Notiz.</span>`;
+  const ph = projHint(p);
+  if (!p.titel && !p.dauer) return (ph ? ph + " · " : "") + `<span class="muted">Mit Datum („morgen“, „Fr“, „04.12.“) wird es eine Aufgabe mit Frist. „1,5h …“ oder „8–9:30 …“ bucht Zeit. „Notiz: …“ ist eine Notiz.</span>`;
   const bits = [`<b>${p.art}</b>`];
+  if (ph) bits.push(ph);
   if (p.faellig) bits.push("fällig " + fmtDay(p.faellig));
   if (p.art === "Zeit") bits.push(fmtDay(p.datum) + (p.von ? ` ${p.von}–${p.bis}` : ""), fmtH(p.dauer) + " h");
   if (p.lv) bits.push(lvShort(byId(db.lvs, p.lv)));
@@ -131,15 +147,52 @@ function quickHint(p) {
 async function addQuick(text) {
   const p = parseQuick(text);
   if (!p.titel) { toast(p.art === "Zeit" ? "Bitte noch dazuschreiben, was gemacht wurde." : "Bitte einen Text eingeben."); return false; }
-  const rec = { Projekt: project()?.id, Art: p.art, Titel: p.titel, Erledigt: p.art !== "Aufgabe", Angelegt: nowSec() };
+  const rec = { Projekt: p.proj, Art: p.art, Titel: p.titel, Erledigt: p.art !== "Aufgabe", Angelegt: nowSec() };
   if (p.faellig) rec.Faellig = p.faellig;
   if (p.datum) rec.Datum = p.datum;
   if (p.von) { rec.Von = p.von; rec.Bis = p.bis; }
   if (p.dauer) rec.Dauer = Math.round(p.dauer * 100) / 100;
   if (p.lv) rec.LV = p.lv;
   await apply([["AddRecord", T.log, null, rec]]);
+  ui.target = null;
+  if (p.proj !== project()?.id) toast(`${p.art} für ${projShort(byId(db.projekte, p.proj))} gespeichert.`);
   return true;
 }
+
+// Projekt für den nächsten Eintrag wählen: kleine Liste unter dem Hinweis, das Eingabefeld bleibt stehen
+function closeTargetMenu() { $("tmenu")?.remove(); }
+ACT.targetMenu = el => {
+  if ($("tmenu")) { closeTargetMenu(); return; }
+  const cur = ui.target || project()?.id;
+  const all = projSorted(), lauf = all.filter(p => projStatus(p) === "laufend" || p.id === cur);
+  const m = document.createElement("div"); m.id = "tmenu"; m.className = "tmenu";
+  const r = el.getBoundingClientRect();
+  m.style.left = r.left + "px"; m.style.top = (r.bottom + 6) + "px";
+  const item = p => `<button class="tmo ${p.id === cur ? "on" : ""}" data-act="pickTarget" data-id="${p.id}"><i>${esc(projCode(p))}</i><span>${esc(projLabel(p))}</span></button>`;
+  const draw = q => {
+    const ql = q.trim().toLowerCase();
+    const list = ql ? all.filter(p => [p.Projektnummer, p.Kuerzel, p.Projektname, p.Bauherr, p.Ort].join(" ").toLowerCase().includes(ql)) : lauf;
+    m.querySelector(".tml").innerHTML = list.map(item).join("") || `<div class="tmnone">Kein Projekt gefunden.</div>`;
+  };
+  m.innerHTML = `<input placeholder="Projekt suchen …" autocomplete="off"><div class="tml"></div>`;
+  document.body.appendChild(m);
+  const inp = m.querySelector("input");
+  inp.addEventListener("input", () => draw(inp.value));
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); m.querySelector(".tmo")?.click(); }
+    if (e.key === "Escape") { closeTargetMenu(); $("qi")?.focus(); }
+  });
+  draw(""); inp.focus();
+};
+ACT.pickTarget = el => {
+  const id = Number(el.dataset.id);
+  ui.target = id === project()?.id ? null : id;
+  closeTargetMenu();
+  const q = $("qi"); if (!q) return;
+  $("qh").innerHTML = quickHint(parseQuick(q.value));
+  q.focus();
+};
+document.addEventListener("mousedown", e => { if ($("tmenu") && !e.target.closest("#tmenu, [data-act=targetMenu]")) closeTargetMenu(); });
 
 // ------------------------------------------------------
 // TIMER: läuft immer nur einer. Stopp addiert die Zeit zur Dauer der Aufgabe.
@@ -178,6 +231,7 @@ async function bookAsk(withTime) {
   } else upd.Dauer = 0;
   ui.ask = null;
   await apply([["UpdateRecord", T.log, r.id, upd]]);
+  renderAll();   // sofort neu zeichnen: das Dauerfeld hat noch den Fokus und würde das Nachladen sonst aufhalten
 }
 ACT.askBook = () => bookAsk(true);
 ACT.askNoTime = () => bookAsk(false);
@@ -189,10 +243,13 @@ ACT.reopen = async el => { await apply([["UpdateRecord", T.log, Number(el.datase
 ACT.edit = el => openEntry(byId(db.log, Number(el.dataset.id)));
 function openEntry(r) {
   if (!r) return;
-  const lvOpts = `<label class="fld"><span>LV</span><select name="LV"><option value="">–</option>${lvsOf(project()?.id).map(l => `<option value="${l.id}" ${refId(r.LV) === l.id ? "selected" : ""}>${esc(lvLabel(l))}</option>`).join("")}</select></label>`;
+  const pid = refId(r.Projekt) || project()?.id;
+  const projOpt = db.projekte.length > 1 ? `<label class="fld"><span>Projekt</span><select name="Projekt">${projSorted().map(p => `<option value="${p.id}" ${p.id === pid ? "selected" : ""}>${esc(projShort(p))}</option>`).join("")}</select></label>` : "";
+  const lvOpts = `<label class="fld"><span>LV</span><select name="LV"><option value="">–</option>${lvsOf(pid).map(l => `<option value="${l.id}" ${refId(r.LV) === l.id ? "selected" : ""}>${esc(lvLabel(l))}</option>`).join("")}</select></label>`;
   dialog(`<h2>Eintrag</h2>
     <div class="seg3">${ARTEN.map(a => `<label><input type="radio" name="Art" value="${a}" ${r.Art === a ? "checked" : ""}><span>${a}</span></label>`).join("")}</div>
     <label class="fld"><span>Titel</span><input name="Titel" value="${esc(r.Titel)}" required></label>
+    ${projOpt}
     <label class="fld"><span>Notiz</span><textarea name="Notiz" rows="3">${esc(r.Notiz)}</textarea></label>
     <div class="grid2"><label class="fld"><span>Fällig (Aufgabe)</span><input type="date" name="Faellig" value="${dateInput(r.Faellig)}"></label>${lvOpts}</div>
     <div class="grid4"><label class="fld"><span>Datum</span><input type="date" name="Datum" value="${dateInput(r.Datum)}"></label>
@@ -212,6 +269,11 @@ function openEntry(r) {
         Faellig: fromDateInput(fd.get("Faellig")), Datum: fromDateInput(fd.get("Datum")), Von: von, Bis: bis,
         Dauer: Math.round(h * 100) / 100, Erledigt: fd.get("Erledigt") === "on" || fd.get("Art") === "Zeit" };
       if (fd.has("LV")) upd.LV = Number(fd.get("LV")) || 0;
+      const np = Number(fd.get("Projekt"));
+      if (np && np !== pid) {   // in ein anderes Projekt verschoben: LV nur behalten, wenn es dort auch liegt
+        upd.Projekt = np;
+        if (upd.LV && refId(byId(db.lvs, upd.LV)?.Projekt) !== np) upd.LV = 0;
+      }
       await apply([["UpdateRecord", T.log, r.id, upd]]);
     } });
 }
@@ -221,20 +283,23 @@ function openEntry(r) {
 // ------------------------------------------------------
 const FILTERS = [["alles", "Alles"], ["aufgaben", "Aufgaben"], ["zeit", "Zeit"], ["notizen", "Notizen"]];
 ACT.filter = el => { ui.filter = el.dataset.f; renderAll(); };
+ACT.scope = el => { ui.scope = el.dataset.v; saveUi(); renderAll(); };
 
 function openRow(r) {
   const run = isRunning(r), f = num(r.Faellig), late = f && f < todayS();
   const when = f ? (f === todayS() ? "heute" : late ? "seit " + fmtDay(f, false) : fmtDay(f)) : "";
   const lv = byId(db.lvs, refId(r.LV));
+  const pid = refId(r.Projekt), other = pid !== project()?.id ? projShort(byId(db.projekte, pid)) : "";
+  const sub = [other, run ? `läuft seit ${clock(num(r.Timer_Start) * 1000)}` : r.Notiz ? r.Notiz.split("\n")[0] : ""].filter(Boolean).map(esc).join(" · ");
   if (ui.ask === r.id) {
     const pre = num(r.Dauer) + elapsedH(r);
-    return `<div class="r ask"><span class="c x"></span><div class="n">${esc(r.Titel)}<small>Erledigt. Wie lange hat es gedauert?</small></div>
+    return `<div class="r ask"><span class="c x"></span><div class="n">${esc(r.Titel)}<small>${other ? esc(other) + " · " : ""}Erledigt. Wie lange hat es gedauert?</small></div>
       <div class="askf"><input id="askDauer" value="${pre ? fmtH(pre) : ""}" placeholder="1:30"><span>oder</span><input id="askVon" placeholder="von" value="${esc(r.Von || "")}"><input id="askBis" placeholder="bis"></div>
       <div class="askb"><button class="btn p" data-act="askBook">Als Zeit buchen</button><button class="btn" data-act="askNoTime">ohne Zeit</button><button class="btn" data-act="askCancel">✕</button></div></div>`;
   }
   return `<div class="r ${run ? "run" : ""}">
     <button class="c" data-act="check" data-id="${r.id}" title="Erledigt"></button>
-    <div class="n" data-act="edit" data-id="${r.id}">${esc(r.Titel)}${run ? `<small>läuft seit ${clock(num(r.Timer_Start) * 1000)}</small>` : r.Notiz ? `<small>${esc(r.Notiz.split("\n")[0])}</small>` : ""}</div>
+    <div class="n" data-act="edit" data-id="${r.id}">${esc(r.Titel)}${sub ? `<small>${sub}</small>` : ""}</div>
     <span class="lv">${esc(lvShort(lv))}</span>
     <span class="w ${late ? "late" : ""}">${when}</span>
     <span class="d" ${run ? `data-tick="${num(r.Timer_Start)}" data-base="${num(r.Dauer)}"` : ""}>${run || num(r.Dauer) ? fmtH(num(r.Dauer) + elapsedH(r)) : ""}</span>
@@ -251,7 +316,8 @@ function logRow(r) {
 
 SCREENS.log = () => {
   const all = logOf(project()?.id);
-  const open = all.filter(isOpen).sort((a, b) => (num(a.Faellig) || 9e12) - (num(b.Faellig) || 9e12) || num(a.Angelegt) - num(b.Angelegt));
+  const multi = db.projekte.length > 1, alle = multi && ui.scope === "alle";
+  const open = (alle ? db.log.filter(r => byId(db.projekte, refId(r.Projekt))) : all).filter(isOpen).sort((a, b) => (num(a.Faellig) || 9e12) - (num(b.Faellig) || 9e12) || num(a.Angelegt) - num(b.Angelegt));
   let hist = all.filter(r => !isOpen(r));
   if (ui.filter === "zeit") hist = hist.filter(r => num(r.Dauer) > 0);
   if (ui.filter === "notizen") hist = hist.filter(r => r.Art === "Notiz");
@@ -275,7 +341,9 @@ SCREENS.log = () => {
     head: `<div class="tabs">${FILTERS.map(([k, l]) => `<button class="${ui.filter === k ? "on" : ""}" data-act="filter" data-f="${k}">${l}</button>`).join("")}</div>`,
     body: `<div class="inp"><span class="pl">+</span><input id="qi" autocomplete="off" placeholder="Was ist passiert oder was ist zu tun?"><span class="k">Enter</span></div>
       <div class="hint" id="qh">${quickHint(parseQuick(""))}</div>
-      ${showOpen ? `<div class="cap"><b>Offen</b><span>${open.length} · fällig</span></div>
+      ${showOpen ? `<div class="cap"><b>Offen${alle ? " · alle Projekte" : ""}</b>${multi
+        ? `<span class="sc">${open.length} · <u class="${alle ? "on" : ""}" data-act="scope" data-v="alle">Alle Projekte</u> / <u class="${alle ? "" : "on"}" data-act="scope" data-v="projekt">Nur ${esc(projCode(project()))}</u></span>`
+        : `<span>${open.length} · fällig</span>`}</div>
       ${open.map(openRow).join("") || `<div class="none">Nichts offen.</div>`}` : ""}
       ${histHtml || `<div class="cap"><b>Verlauf</b><span></span></div><div class="none">Noch keine Einträge.</div>`}`,
     foot: `<div class="eq"><div class="lab">Diese Woche</div><div class="v sm">${fmtHd(sumH(all, ws, ws + 7 * DAY))}</div></div>

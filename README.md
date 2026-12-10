@@ -5,7 +5,7 @@ Links steht immer eine schmale Leiste mit dem Projekt (Nummer-ID, z. B. „2601-
 
 | 01 Logbuch | 02 AVA |
 |---|---|
-| Aufgaben, Zeiten und Notizen. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in vier Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben · 4 Abrechnen**. |
+| Aufgaben, Zeiten und Notizen. Offen stehen die Aufgaben aller Projekte. Eine erledigte Aufgabe wird zum Zeiteintrag. Stundenliste und Bautagebuch drucken. | Die LVs des Projekts. Ein LV öffnet sich in vier Schritten: **1 Schreiben · 2 Ausschreiben · 3 Vergeben · 4 Abrechnen**. |
 
 Ein Klick auf die Projektnummer öffnet die **Projektspalte**: Nummer, ID, Name, Bauherr, Anschrift bearbeiten und das Projekt wechseln.
 

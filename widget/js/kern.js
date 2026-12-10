@@ -5,7 +5,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "1.6.0";
+const VERSION = "1.7.0";
 
 // ------------------------------------------------------
 // DATENMODELL (wird bei einer leeren Grist-Datei per Klick angelegt)
@@ -155,7 +155,9 @@ const ui = {
   psw: false,        // Projektspalte: Umschalter oben offen
   pcOpen: {},        // Projektspalte: aufgeklappte Gruppe „Abgeschlossen“ im Umschalter
   pcFilt: "laufend", // Projektspalte: Filter der Liste unten
-  pcDrw: false       // Projektspalte: Liste unten ausgefahren
+  pcDrw: false,      // Projektspalte: Liste unten ausgefahren
+  scope: localStorage.getItem("lv1.scope") || "alle",   // Logbuch „Offen“: alle Projekte oder nur das gewählte
+  target: null       // Logbuch: Projekt für den nächsten Eintrag (null = gewähltes Projekt)
 };
 if (ui.screen === "projekt") { ui.screen = "log"; ui.pcol = true; }   // früheres Register 03
 function saveUi() {
@@ -164,6 +166,7 @@ function saveUi() {
   localStorage.setItem("lv1.lv", ui.lvId || "");
   localStorage.setItem("lv1.proj", ui.projId || "");
   localStorage.setItem("lv1.recent", ui.recent.join(","));
+  localStorage.setItem("lv1.scope", ui.scope);
 }
 
 // ------------------------------------------------------

@@ -44,7 +44,7 @@ ACT.pickProject = async el => {
   ui.pcol = false; ui.psw = false;
   rememberProject(Number(el.dataset.id));
   if (ui.screen === "lv") ui.screen = "start";
-  ui.posId = null; ui.ask = null;
+  ui.posId = null; ui.ask = null; ui.target = null;
   saveUi(); renderAll();
 };
 

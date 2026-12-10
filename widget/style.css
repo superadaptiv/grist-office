@@ -757,3 +757,17 @@ table.ps.rt td.g input.q:disabled { border-color: transparent; }
 .pcol .pcdrw .pch.sub.pcfl { height: var(--li); border-top: 0; border-bottom: 1px solid var(--l); padding: 0 22px; justify-content: flex-start; gap: 22px; }
 .pcol .pcdrw .pch.pcfl .pcft { padding: 0; }
 .pcol .pcdrw .pch.pcfl .pcft:last-child { padding-right: 0; }
+
+/* ---------- 1.7: Logbuch „Offen“ über alle Projekte ---------- */
+.pg .cap .sc u { text-decoration: none; cursor: pointer; }
+.pg .cap .sc u:hover { color: var(--k); }
+.pg .cap .sc u.on { color: var(--k); font-weight: 500; border-bottom: 1px solid var(--k); }
+.pg .hint .pj { color: var(--k); border-bottom: 1px solid var(--k); cursor: pointer; }
+.pg .hint .pj:hover { color: var(--a); border-color: var(--a); }
+.tmenu { position: fixed; z-index: 60; width: 340px; max-height: 60vh; overflow: auto; background: #fff; border: 1px solid var(--k); display: flex; flex-direction: column; }
+.tmenu input { border: 0; border-bottom: 1px solid var(--k); padding: 11px 14px; outline: none; font: inherit; }
+.tmenu .tmo { display: flex; gap: 14px; align-items: baseline; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--l); background: #fff; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.tmenu .tmo i { font: 12px var(--mono); font-style: normal; color: var(--m); min-width: 72px; }
+.tmenu .tmo:hover { background: var(--h); }
+.tmenu .tmo.on { background: var(--k); color: #fff; } .tmenu .tmo.on i { color: #fff; }
+.tmenu .tmnone { padding: 12px 14px; color: var(--m); font-size: 13px; }

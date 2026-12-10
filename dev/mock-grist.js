@@ -91,6 +91,9 @@
       { Projekt: 1, Art: "Zeit", Titel: "Jour fixe Rohbau", Erledigt: true, Datum: T0 - 7 * D, Von: "09:00", Bis: "11:00", Dauer: 2, Angelegt: at(-7, 11) },
       { Projekt: 1, Art: "Aufgabe", Titel: "Positionen Abdichtung", LV: 1, Erledigt: true, Datum: T0 - 8 * D, Von: "13:00", Bis: "17:00", Dauer: 4, Angelegt: at(-9, 9) },
       { Projekt: 2, Art: "Aufgabe", Titel: "Bauantrag Unterlagen nachreichen", Faellig: T0 + 3 * D, Erledigt: false, Angelegt: at(-3, 9) },
+      { Projekt: 2, Art: "Aufgabe", Titel: "Brandschutz Stellungnahme nachfordern", Notiz: "Prüfingenieur hat noch nicht geantwortet.", Faellig: T0 - 2 * D, Erledigt: false, Angelegt: at(-5, 9) },
+      { Projekt: 4, Art: "Aufgabe", Titel: "Termin Vermesser bestätigen", Faellig: T0, Erledigt: false, Angelegt: at(-2, 8) },
+      { Projekt: 4, Art: "Aufgabe", Titel: "Angebote Zimmerer einholen", Faellig: T0 + 9 * D, Erledigt: false, Angelegt: at(-1, 8) },
       { Projekt: 2, Art: "Zeit", Titel: "Telefonate Bauamt", Erledigt: true, Datum: T0, Von: "09:30", Bis: "11:00", Dauer: 1.5, Angelegt: at(0, 11) }]);
     table("Angebotspreise", ["Angebot", "Position", "EP", "Enthalten", "GB"], pr);
     table("Rechnungen", ["LV", "Angebot", "Lfd_Nr", "Art", "Nummer_Firma", "Rechnungsdatum", "Eingang", "Leistung_bis", "Summe_lt_Firma", "Status", "Geprueft_am", "Freigegeben_am", "Freigegeben_Betrag", "Bemerkung"], []);

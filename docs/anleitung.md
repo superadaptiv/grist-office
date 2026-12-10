@@ -39,6 +39,8 @@ Links steht eine schmale Leiste: oben senkrecht das gewählte Projekt als **Numm
 
 | Was | Wie |
 |---|---|
+| **Alle Aufgaben** | „Offen“ zeigt die offenen Aufgaben aller Projekte. Rechts in der Überschrift „Nur …“ wählen, um nur das gewählte Projekt zu sehen. Bei Aufgaben anderer Projekte steht das Projekt unter dem Titel. |
+| **Für ein anderes Projekt** | Projektnummer vorne mittippen („2602 Statik anfragen Fr“) oder unter dem Feld auf das Projekt klicken. |
 | **Aufgabe** | Ins Feld tippen, Enter. Mit „heute“, „morgen“, „Fr“ oder „04.12.“ bekommt sie eine Frist. Sie steht dann unter „Offen“. |
 | **Notiz** | Mit „Notiz:“ beginnen. Sie landet direkt im Verlauf. |
 | **Zeit direkt buchen** | „1,5h Baustelle“, „45 min Telefonat“ oder „8–9:30 Besprechung“. Mit „gestern“ oder einem Datum für einen anderen Tag. |

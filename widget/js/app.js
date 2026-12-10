@@ -149,6 +149,7 @@ async function refresh() {
 function isTyping() {
   const a = document.activeElement;
   if (a?.id === "qi" && !a.value) return pendingSaves() || $("dlg").open;   // leeres Logbuch-Eingabefeld hält nichts auf
+  if ($("tmenu")) return true;   // Projektwahl für einen neuen Eintrag ist offen
   return pendingSaves() || $("dlg").open || ui.ask || (a && a.closest?.("#main, #pcol") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 

@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.7.0 – 10.12.2026
+
+Alle Aufgaben im Blick.
+
+- **Logbuch „Offen“ über alle Projekte:** Die Liste zeigt die offenen Aufgaben aller Projekte, sortiert nach Frist. Rechts in der Überschrift schaltet **Alle Projekte / Nur 2501-AMS** um; die Wahl bleibt gespeichert. Am Anfang steht „Alle Projekte“.
+- Aufgaben aus anderen Projekten nennen ihr Projekt in der grauen Zeile unter dem Titel („2602-GBA Garage Birkenallee · …“). Abhaken und ▶ buchen die Zeit beim richtigen Projekt.
+- **Neue Einträge für jedes Projekt:** Projektnummer vorne mittippen („2602 Statik anfragen Fr“, „2602-GBA …“ geht auch) oder in der Hinweiszeile unter dem Feld auf das Projekt klicken und eins wählen (Suche findet auch abgeschlossene). Danach springt die Wahl zurück aufs gewählte Projekt.
+- **Eintrag bearbeiten:** neues Feld „Projekt“, um einen Eintrag in ein anderes Projekt zu verschieben.
+- **Fehler behoben:** Nach Enter im Feld „Wie lange hat es gedauert?“ blieb die Abfrage stehen, bis man woanders hinklickte. Jetzt verschwindet sie sofort.
+- Verlauf, Zeit, Notizen, Wochen- und Projektsumme, Drucken und die Projektspalte bleiben, wie sie sind. Am Grist-Datenmodell ändert sich nichts.
+
 ## 1.6.0 – 03.12.2026
 
 - **Reiter „Projekte“** ganz unten in der Projektspalte, zwischen ⚙/Zeit und der Fußleiste, so hoch wie die Fußleiste. Ein Klick fährt die Projektliste darüber aus, der Reiter wird rot, noch ein Klick fährt sie ein.
